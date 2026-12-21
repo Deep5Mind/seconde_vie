@@ -1,0 +1,176 @@
+"""Formulaires de dépôt : nouvelle production et nouvelle version."""
+import datetime as dt
+import re
+
+import pymysql
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+
+from ..db import message_erreur_base
+from ..fichiers import chemin_relatif, enregistrer_pdf, est_url, pdf_valide
+from ..libelles import LANGUES, LICENCES, ROLES_ENCADRANT, TYPES_RESSOURCE
+from ..requetes import productions, referentiels
+
+bp = Blueprint("depot", __name__)
+
+
+def _entier(valeur):
+    try:
+        return int(valeur)
+    except (TypeError, ValueError):
+        return None
+
+
+def _mots_cles(texte):
+    """« chômage ; emploi, Sénégal » -> ['chômage', 'emploi', 'Sénégal'] sans doublon."""
+    vus, mots = set(), []
+    for m in re.split(r"[,;\n]", texte or ""):
+        m = m.strip()[:80]
+        if m and m.lower() not in vus:
+            vus.add(m.lower())
+            mots.append(m)
+    return mots[:10]
+
+
+def _references_formulaire():
+    return dict(types=referentiels.types_production(), domaines=referentiels.domaines(),
+                etablissements=referentiels.etablissements(), etudiants=referentiels.etudiants(),
+                encadreurs=referentiels.encadreurs(), pays=referentiels.tous_les_pays(),
+                langues=LANGUES, licences=LICENCES, roles=ROLES_ENCADRANT, types_ressource=TYPES_RESSOURCE)
+
+
+@bp.route("/deposer", methods=["GET", "POST"])
+def deposer():
+    f = request.form
+    if request.method == "POST":
+        erreurs = []
+        d = {
+            "titre": f.get("titre", "").strip(),
+            "resume": f.get("resume", "").strip(),
+            "date_publication": f.get("date_publication", ""),
+            "langue": f.get("langue", "fr"),
+            "licence": f.get("licence", "CC-BY-4.0"),
+            "id_type": _entier(f.get("id_type")),
+            "id_domaine": _entier(f.get("id_domaine")),
+            "id_etablissement": _entier(f.get("id_etablissement")),
+            "id_auteur": _entier(f.get("id_auteur")),
+            "coauteurs": [],
+            "id_encadreur": _entier(f.get("id_encadreur")),
+            "role_encadrant": f.get("role_encadrant", "directeur"),
+            "mots_cles": _mots_cles(f.get("mots_cles")),
+            "pays": sorted({i for i in map(_entier, f.getlist("pays")) if i}),
+            "note": f.get("note", "").strip() or "Version initiale.",
+            "ressources": [],
+        }
+        for i in sorted({i for i in map(_entier, f.getlist("coauteurs")) if i}):
+            if i != d["id_auteur"]:
+                d["coauteurs"].append(i)
+
+        # Contrôles de saisie (les mêmes règles sont garanties par la base).
+        if len(d["titre"]) < 10:
+            erreurs.append("Le titre doit compter au moins 10 caractères.")
+        if len(d["resume"]) < 80:
+            erreurs.append("Le résumé doit compter au moins 80 caractères : il sert à la recherche.")
+        try:
+            dt.date.fromisoformat(d["date_publication"])
+        except ValueError:
+            erreurs.append("La date de publication est invalide.")
+        if d["langue"] not in LANGUES or d["licence"] not in LICENCES:
+            erreurs.append("Langue ou licence inconnue.")
+        if not all([d["id_type"], d["id_domaine"], d["id_etablissement"], d["id_auteur"]]):
+            erreurs.append("Le type, le domaine, l'établissement et l'auteur principal sont obligatoires.")
+        if d["role_encadrant"] not in ROLES_ENCADRANT:
+            erreurs.append("Rôle d'encadrement inconnu.")
+
+        for k in range(1, 4):
+            url = f.get(f"ressource_url_{k}", "").strip()
+            if url:
+                typ = f.get(f"ressource_type_{k}", "autre")
+                if not est_url(url) or typ not in TYPES_RESSOURCE:
+                    erreurs.append(f"La ressource {k} doit être une adresse web complète (https://...).")
+                else:
+                    d["ressources"].append({"type": typ, "url": url[:500],
+                                            "libelle": f.get(f"ressource_libelle_{k}", "").strip()[:150]
+                                            or TYPES_RESSOURCE[typ]})
+
+        fichier = request.files.get("fichier_pdf")
+        url_pdf = f.get("url_pdf", "").strip()
+        if fichier and fichier.filename:
+            if not pdf_valide(fichier):
+                erreurs.append("Le fichier doit être un PDF.")
+        elif not est_url(url_pdf):
+            erreurs.append("Joignez le PDF ou indiquez son adresse web (https://...).")
+
+        if erreurs:
+            for e in erreurs:
+                flash(e, "danger")
+            return render_template("production/formulaire.html", ref=_references_formulaire(), saisie=f), 400
+
+        # Le chemin du PDF dépend du code attribué dans la transaction.
+        def chemin_pdf(code, numero):
+            if fichier and fichier.filename:
+                chemin, d["taille_ko"] = enregistrer_pdf(fichier, code, numero)
+                return chemin
+            return url_pdf
+        d["chemin_pdf_fn"] = chemin_pdf
+
+        try:
+            id_production, code = productions.deposer(d)
+        except pymysql.MySQLError as exc:
+            flash(message_erreur_base(exc), "danger")
+            return render_template("production/formulaire.html", ref=_references_formulaire(), saisie=f), 400
+        flash(f"Production enregistrée sous le code {code}, au statut « soumise ». "
+              "Elle apparaîtra dans le catalogue après validation par un encadreur.", "success")
+        return redirect(url_for("catalogue.detail", id_production=id_production))
+
+    return render_template("production/formulaire.html", ref=_references_formulaire(),
+                           saisie={"date_publication": dt.date.today().isoformat()})
+
+
+@bp.route("/production/<int:id_production>/nouvelle-version", methods=["GET", "POST"])
+def nouvelle_version(id_production):
+    p = productions.notice(id_production)
+    if p is None:
+        abort(404)
+    auteurs = productions.auteurs(id_production)
+    actuelle = p["version_courante"] or "v0.9"
+    mineure, majeure = productions.numeros_suivants(actuelle)
+
+    if request.method == "POST":
+        f = request.form
+        numero = majeure if f.get("nature") == "majeure" else mineure
+        note = f.get("note", "").strip()
+        id_deposant = _entier(f.get("id_deposant"))
+        fichier = request.files.get("fichier_pdf")
+        url_pdf = f.get("url_pdf", "").strip()
+        erreurs = []
+        if len(note) < 15:
+            erreurs.append("Décrivez ce qui change dans cette version (15 caractères au moins).")
+        if id_deposant not in {a["id_etudiant"] for a in auteurs}:
+            erreurs.append("Seul un auteur de la production peut déposer une nouvelle version (RG-10).")
+        if fichier and fichier.filename:
+            if not pdf_valide(fichier):
+                erreurs.append("Le fichier doit être un PDF.")
+        elif not est_url(url_pdf):
+            erreurs.append("Joignez le PDF ou indiquez son adresse web (https://...).")
+        if erreurs:
+            for e in erreurs:
+                flash(e, "danger")
+        else:
+            taille = None
+            if fichier and fichier.filename:
+                chemin, taille = enregistrer_pdf(fichier, p["code_production"], numero)
+            else:
+                chemin = url_pdf
+            try:
+                productions.ajouter_version(id_production, numero, chemin, taille, note, id_deposant)
+            except pymysql.MySQLError as exc:
+                flash(message_erreur_base(exc), "danger")
+            else:
+                flash(f"Version {numero} enregistrée ; elle devient la version courante. "
+                      f"La version {actuelle} reste consultable dans l'historique.", "success")
+                return redirect(url_for("catalogue.detail", id_production=id_production) + "#versions")
+
+    return render_template("production/nouvelle_version.html", p=p, auteurs=auteurs,
+                           versions=productions.versions(id_production),
+                           mineure=mineure, majeure=majeure, chemin_mineure=chemin_relatif(p["code_production"], mineure),
+                           chemin_majeure=chemin_relatif(p["code_production"], majeure))

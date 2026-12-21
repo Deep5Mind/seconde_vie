@@ -1,0 +1,294 @@
+// Seconde Vie : modèle logique et physique (Groupe 6, ISE 2, ENSAE Dakar)
+// Généré depuis la base MariaDB 10.4 créée par sql/schema.sql ; visualisation sur https://dbdiagram.io
+// Les vues v_version_courante, v_visibilite_production et v_catalogue_public et les trois déclencheurs
+// sont décrits dans schema.sql.
+
+Project seconde_vie {
+  database_type: 'MySQL'
+  Note: 'MariaDB 10.4, InnoDB, utf8mb4_unicode_ci. 23 tables, 3 vues, 3 déclencheurs.'
+}
+
+Table pays {
+  id_pays "smallint unsigned" [pk, increment]
+  code_iso char(2) [not null, unique]
+  nom_pays varchar(80) [not null, unique]
+  sous_region varchar(20) [not null]
+  Note: 'Pays, codifiés selon la norme ISO 3166-1 alpha-2 | ck_pays_code : `code_iso` regexp \'^[A-Z]{2}$\' | ck_pays_sous_region : `sous_region` in (\'Afrique de l’Ouest\',\'Afrique centrale\',\'Afrique de l’Est\',\'Afrique du Nord\',\'Afrique australe\',\'Hors Afrique\')'
+}
+
+Table etablissement {
+  id_etablissement "smallint unsigned" [pk, increment]
+  nom_etablissement varchar(150) [not null]
+  sigle varchar(20)
+  type_etablissement varchar(20) [not null]
+  ville varchar(80) [not null]
+  site_web varchar(255)
+  id_pays "smallint unsigned" [not null]
+  indexes {
+    (nom_etablissement, id_pays) [unique, name: 'uq_etablissement_nom_pays']
+  }
+  Note: 'Universités, écoles, instituts de formation et centres de recherche | ck_etablissement_site : `site_web` is null or `site_web` like \'http%://%\' | ck_etablissement_type : `type_etablissement` in (\'universite\',\'ecole\',\'institut\',\'centre_recherche\')'
+}
+
+Table departement {
+  id_departement "smallint unsigned" [pk, increment]
+  nom_departement varchar(150) [not null]
+  id_etablissement "smallint unsigned" [not null]
+  indexes {
+    (id_etablissement, nom_departement) [unique, name: 'uq_departement_nom']
+  }
+  Note: 'Départements (ou facultés) internes à un établissement'
+}
+
+Table filiere {
+  id_filiere "smallint unsigned" [pk, increment]
+  nom_filiere varchar(150) [not null]
+  sigle_filiere varchar(20)
+  diplome_vise varchar(12) [not null]
+  id_departement "smallint unsigned" [not null]
+  indexes {
+    (id_departement, nom_filiere) [unique, name: 'uq_filiere_nom']
+  }
+  Note: 'Formations (filières) proposées par un département | ck_filiere_diplome : `diplome_vise` in (\'licence\',\'master\',\'ingenieur\',\'doctorat\',\'autre\')'
+}
+
+Table niveau_etude {
+  id_niveau "tinyint unsigned" [pk, increment]
+  code_niveau varchar(6) [not null, unique]
+  libelle_niveau varchar(60) [not null, unique]
+  ordre_niveau "tinyint unsigned" [not null]
+  Note: 'Niveaux d\'études (L1 à doctorat, cycle ingénieur) | ck_niveau_ordre : `ordre_niveau` between 1 and 10'
+}
+
+Table etudiant {
+  id_etudiant "int unsigned" [pk, increment]
+  nom varchar(80) [not null]
+  prenom varchar(80) [not null]
+  email varchar(150) [not null, unique]
+  annee_entree "smallint unsigned" [not null]
+  biographie varchar(600)
+  date_inscription datetime [not null, default: `current_timestamp()`]
+  id_filiere "smallint unsigned" [not null]
+  id_niveau "tinyint unsigned" [not null]
+  Note: 'Étudiants déposants ; l\'établissement se déduit de la filière (3FN) | ck_etudiant_annee : `annee_entree` between 1990 and 2100 | ck_etudiant_email : `email` like \'%_@_%._%\''
+}
+
+Table competence {
+  id_competence "smallint unsigned" [pk, increment]
+  nom_competence varchar(80) [not null, unique]
+  categorie varchar(12) [not null]
+  Note: 'Référentiel des compétences (R, Stata, économétrie, anglais...) | ck_competence_categorie : `categorie` in (\'langage\',\'logiciel\',\'methode\',\'thematique\',\'langue\')'
+}
+
+Table etudiant_competence {
+  id_etudiant "int unsigned"
+  id_competence "smallint unsigned"
+  niveau_maitrise varchar(14) [not null, default: 'intermediaire']
+  indexes {
+    (id_etudiant, id_competence) [pk]
+  }
+  Note: 'Association POSSEDER : compétences déclarées par un étudiant | ck_etudiant_competence_niveau : `niveau_maitrise` in (\'debutant\',\'intermediaire\',\'avance\',\'expert\')'
+}
+
+Table encadreur {
+  id_encadreur "int unsigned" [pk, increment]
+  titre varchar(4) [not null]
+  nom varchar(80) [not null]
+  prenom varchar(80) [not null]
+  email varchar(150) [not null, unique]
+  fonction varchar(100) [not null]
+  organisme_externe varchar(150)
+  id_etablissement "smallint unsigned"
+  Note: 'Enseignants, chercheurs et maîtres de stage qui encadrent et valident | ck_encadreur_email : `email` like \'%_@_%._%\' | ck_encadreur_rattachement : `id_etablissement` is not null or `organisme_externe` is not null | ck_encadreur_titre : `titre` in (\'Pr\',\'Dr\',\'M.\',\'Mme\')'
+}
+
+Table type_production {
+  id_type "tinyint unsigned" [pk, increment]
+  code_type varchar(20) [not null, unique]
+  libelle_type varchar(60) [not null, unique]
+  description varchar(255)
+  Note: 'Types de production : mémoire, analyse statistique, application, jeu de données...'
+}
+
+Table domaine_etude {
+  id_domaine "smallint unsigned" [pk, increment]
+  nom_domaine varchar(100) [not null, unique]
+  id_domaine_parent "smallint unsigned"
+  Note: 'Domaines d\'étude hiérarchisés (association réflexive SOUS_DOMAINE_DE)'
+}
+
+Table projet_collectif {
+  id_projet "smallint unsigned" [pk, increment]
+  nom_projet varchar(150) [not null, unique]
+  description varchar(1000) [not null]
+  date_debut date [not null]
+  date_fin date
+  Note: 'Projets collectifs (club, hackathon, projet tutoré) regroupant plusieurs productions | ck_projet_dates : `date_fin` is null or `date_fin` >= `date_debut`'
+}
+
+Table production {
+  id_production "int unsigned" [pk, increment]
+  code_production char(12) [not null, unique]
+  titre varchar(255) [not null]
+  resume text [not null]
+  date_publication date [not null]
+  langue char(2) [not null, default: 'fr']
+  licence varchar(25) [not null, default: 'CC-BY-4.0']
+  statut_validation varchar(12) [not null, default: 'soumise']
+  date_validation datetime
+  commentaire_validation varchar(500)
+  date_creation datetime [not null, default: `current_timestamp()`]
+  id_type "tinyint unsigned" [not null]
+  id_domaine "smallint unsigned" [not null]
+  id_etablissement "smallint unsigned" [not null]
+  id_projet "smallint unsigned"
+  id_validateur "int unsigned"
+  Note: 'Productions académiques et techniques (notice descriptive) | ck_production_code : `code_production` regexp \'^SV-[0-9]{4}-[0-9]{4}$\' | ck_production_decision : `statut_validation` not in (\'validee\',\'rejetee\') or `id_validateur` is not null and `date_validation` is not null | ck_production_langue : `langue` in (\'fr\',\'en\',\'pt\',\'ar\',\'es\',\'sw\') | ck_production_licence : `licence` in (\'CC-BY-4.0\',\'CC-BY-SA-4.0\',\'CC-BY-NC-4.0\',\'CC0-1.0\',\'MIT\',\'GPL-3.0\',\'tous_droits_reserves\') | ck_production_statut : `statut_validation` in (\'brouillon\',\'soumise\',\'en_revision\',\'validee\',\'rejetee\')'
+}
+
+Table mot_cle {
+  id_mot_cle "int unsigned" [pk, increment]
+  libelle varchar(80) [not null, unique]
+  Note: 'Vocabulaire des mots-clés (un mot-clé n\'est stocké qu\'une fois)'
+}
+
+Table production_mot_cle {
+  id_production "int unsigned"
+  id_mot_cle "int unsigned"
+  indexes {
+    (id_production, id_mot_cle) [pk]
+  }
+  Note: 'Association INDEXER : mots-clés d\'une production'
+}
+
+Table couverture_geographique {
+  id_production "int unsigned"
+  id_pays "smallint unsigned"
+  indexes {
+    (id_production, id_pays) [pk]
+  }
+  Note: 'Association PORTER_SUR : pays étudiés par une production'
+}
+
+Table version_production {
+  id_version "int unsigned" [pk, increment]
+  numero_version varchar(10) [not null]
+  chemin_pdf varchar(500) [not null]
+  taille_ko "int unsigned"
+  note_modification varchar(1000) [not null]
+  date_depot datetime [not null, default: `current_timestamp()`]
+  est_courante tinyint [not null, default: 0]
+  id_production "int unsigned" [not null]
+  id_deposant "int unsigned" [not null]
+  cle_courante tinyint [note: 'colonne générée (PERSISTENT) : if(`est_courante` = 1,1,NULL)']
+  indexes {
+    (id_production, cle_courante) [unique, name: 'uq_version_courante']
+    (id_production, numero_version) [unique, name: 'uq_version_numero']
+    (id_version, id_production) [unique, name: 'uq_version_production']
+  }
+  Note: 'Historique des versions du document PDF ; aucune version n\'est écrasée | ck_version_courante : `est_courante` in (0,1) | ck_version_numero : `numero_version` regexp \'^v[0-9]+\\.[0-9]+$\''
+}
+
+Table ressource {
+  id_ressource "int unsigned" [pk, increment]
+  type_ressource varchar(14) [not null]
+  libelle varchar(150) [not null]
+  url varchar(500) [not null]
+  format varchar(30)
+  licence varchar(25)
+  date_ajout datetime [not null, default: `current_timestamp()`]
+  id_production "int unsigned" [not null]
+  indexes {
+    (id_production, url) [unique, name: 'uq_ressource_url']
+  }
+  Note: 'Ressources associées : dépôt de code, application en ligne, jeu de données... | ck_ressource_type : `type_ressource` in (\'depot_code\',\'application\',\'jeu_donnees\',\'presentation\',\'video\',\'autre\') | ck_ressource_url : `url` like \'http%://%\''
+}
+
+Table collaboration {
+  id_production "int unsigned"
+  id_etudiant "int unsigned"
+  role_auteur varchar(16) [not null]
+  ordre_auteur "tinyint unsigned" [not null]
+  cle_principal tinyint [note: 'colonne générée (PERSISTENT) : if(`role_auteur` = \'auteur_principal\',1,NULL)']
+  indexes {
+    (id_production, id_etudiant) [pk]
+    (id_production, ordre_auteur) [unique, name: 'uq_collaboration_ordre']
+    (id_production, cle_principal) [unique, name: 'uq_collaboration_principal']
+  }
+  Note: 'Association CONTRIBUER : étudiants auteurs, coauteurs ou membres d\'équipe | ck_collaboration_ordre : `ordre_auteur` between 1 and 50 | ck_collaboration_role : `role_auteur` in (\'auteur_principal\',\'coauteur\',\'membre_equipe\')'
+}
+
+Table encadrement {
+  id_production "int unsigned"
+  id_encadreur "int unsigned"
+  role_encadrant varchar(14) [not null]
+  indexes {
+    (id_production, id_encadreur) [pk]
+  }
+  Note: 'Association ENCADRER : directeur, co-encadrant, maître de stage, rapporteur | ck_encadrement_role : `role_encadrant` in (\'directeur\',\'co_encadrant\',\'maitre_stage\',\'rapporteur\')'
+}
+
+Table interaction {
+  id_interaction "bigint unsigned" [pk, increment]
+  type_interaction varchar(14) [not null]
+  canal_partage varchar(10)
+  code_pays_visiteur char(2)
+  date_interaction datetime [not null, default: `current_timestamp()`]
+  id_production "int unsigned" [not null]
+  id_version "int unsigned"
+  Note: 'Journal des consultations, téléchargements et partages (les compteurs en sont déduits) | ck_interaction_canal : `canal_partage` is null or `canal_partage` in (\'whatsapp\',\'linkedin\',\'email\',\'x\',\'facebook\',\'lien\') | ck_interaction_partage : `type_interaction` = \'partage\' and `canal_partage` is not null or `type_interaction` <> \'partage\' and `canal_partage` is null | ck_interaction_pays : `code_pays_visiteur` is null or `code_pays_visiteur` regexp \'^[A-Z]{2}$\' | ck_interaction_telechargement : `type_interaction` <> \'telechargement\' or `id_version` is not null | ck_interaction_type : `type_interaction` in (\'consultation\',\'telechargement\',\'partage\')'
+}
+
+Table citation {
+  id_citation "int unsigned" [pk, increment]
+  reference_externe varchar(500)
+  date_citation date [not null]
+  id_production_citee "int unsigned" [not null]
+  id_production_citante "int unsigned"
+  indexes {
+    (id_production_citee, id_production_citante) [unique, name: 'uq_citation_couple']
+  }
+  Note: 'Entité CITATION (associations CITER et ETRE_CITEE) : citation par une production de la base ou par une référence externe | ck_citation_autocitation : `id_production_citante` is null or `id_production_citante` <> `id_production_citee` | ck_citation_source : `id_production_citante` is not null or `reference_externe` is not null'
+}
+
+Table lien_portfolio {
+  id_lien "int unsigned" [pk, increment]
+  type_lien varchar(15) [not null]
+  url varchar(500) [not null]
+  id_etudiant "int unsigned" [not null]
+  indexes {
+    (id_etudiant, url) [unique, name: 'uq_lien_url']
+  }
+  Note: 'Liens publics du portfolio d\'un étudiant (GitHub, LinkedIn, ORCID...) | ck_lien_type : `type_lien` in (\'github\',\'gitlab\',\'linkedin\',\'google_scholar\',\'orcid\',\'kaggle\',\'site_personnel\',\'autre\') | ck_lien_url : `url` like \'https://%\''
+}
+
+Ref fk_etablissement_pays: etablissement.id_pays > pays.id_pays [delete: restrict, update: cascade]
+Ref fk_departement_etablissement: departement.id_etablissement > etablissement.id_etablissement [delete: restrict, update: cascade]
+Ref fk_filiere_departement: filiere.id_departement > departement.id_departement [delete: restrict, update: cascade]
+Ref fk_etudiant_filiere: etudiant.id_filiere > filiere.id_filiere [delete: restrict, update: cascade]
+Ref fk_etudiant_niveau: etudiant.id_niveau > niveau_etude.id_niveau [delete: restrict, update: cascade]
+Ref fk_etucomp_competence: etudiant_competence.id_competence > competence.id_competence [delete: cascade, update: cascade]
+Ref fk_etucomp_etudiant: etudiant_competence.id_etudiant > etudiant.id_etudiant [delete: cascade, update: cascade]
+Ref fk_encadreur_etablissement: encadreur.id_etablissement > etablissement.id_etablissement [delete: restrict, update: cascade]
+Ref fk_domaine_parent: domaine_etude.id_domaine_parent > domaine_etude.id_domaine [delete: restrict, update: cascade]
+Ref fk_production_domaine: production.id_domaine > domaine_etude.id_domaine [delete: restrict, update: cascade]
+Ref fk_production_etablissement: production.id_etablissement > etablissement.id_etablissement [delete: restrict, update: cascade]
+Ref fk_production_projet: production.id_projet > projet_collectif.id_projet [delete: set null, update: cascade]
+Ref fk_production_type: production.id_type > type_production.id_type [delete: restrict, update: cascade]
+Ref fk_production_validateur: production.id_validateur > encadreur.id_encadreur [delete: restrict, update: cascade]
+Ref fk_prodmc_mot_cle: production_mot_cle.id_mot_cle > mot_cle.id_mot_cle [delete: cascade, update: cascade]
+Ref fk_prodmc_production: production_mot_cle.id_production > production.id_production [delete: cascade, update: cascade]
+Ref fk_couv_pays: couverture_geographique.id_pays > pays.id_pays [delete: restrict, update: cascade]
+Ref fk_couv_production: couverture_geographique.id_production > production.id_production [delete: cascade, update: cascade]
+Ref fk_version_deposant: version_production.id_deposant > etudiant.id_etudiant [delete: restrict, update: cascade]
+Ref fk_version_production: version_production.id_production > production.id_production [delete: cascade, update: cascade]
+Ref fk_ressource_production: ressource.id_production > production.id_production [delete: cascade, update: cascade]
+Ref fk_collab_etudiant: collaboration.id_etudiant > etudiant.id_etudiant [delete: restrict, update: cascade]
+Ref fk_collab_production: collaboration.id_production > production.id_production [delete: cascade, update: cascade]
+Ref fk_encadrement_encadreur: encadrement.id_encadreur > encadreur.id_encadreur [delete: restrict, update: cascade]
+Ref fk_encadrement_production: encadrement.id_production > production.id_production [delete: cascade, update: cascade]
+Ref fk_interaction_production: interaction.id_production > production.id_production [delete: cascade, update: cascade]
+Ref fk_interaction_version: interaction.(id_version, id_production) > version_production.(id_version, id_production) [delete: cascade, update: cascade]
+Ref fk_citation_citante: citation.id_production_citante > production.id_production [delete: cascade, update: cascade]
+Ref fk_citation_citee: citation.id_production_citee > production.id_production [delete: cascade, update: cascade]
+Ref fk_lien_etudiant: lien_portfolio.id_etudiant > etudiant.id_etudiant [delete: cascade, update: cascade]

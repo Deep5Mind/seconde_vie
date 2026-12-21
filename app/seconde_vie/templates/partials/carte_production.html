@@ -1,0 +1,21 @@
+{# Carte d'une production dans la liste de résultats #}
+<div class="carte-prod p-3 h-100 d-flex flex-column">
+  <div class="d-flex justify-content-between align-items-start mb-1">
+    <span class="badge text-bg-light border">{{ r.libelle_type }}</span>
+    <span class="code-prod">{{ r.code_production }}</span>
+  </div>
+  <h3 class="fw-semibold mb-1"><a href="{{ url_for('catalogue.detail', id_production=r.id_production) }}">{{ r.titre }}</a></h3>
+  <div class="small text-muted mb-2">{{ r.auteurs }}</div>
+  <div class="small mb-2"><i class="bi bi-building"></i> {{ r.sigle_etablissement }}, {{ r.nom_pays }} · {{ r.annee_publication }} · {{ r.nom_domaine }}</div>
+  <div class="mb-2">
+    {% for m in (r.mots_cles or '').split('|') if m %}
+      <a class="mot-cle" href="{{ url_for('catalogue.accueil', mot_cle=m) }}">{{ m }}</a>
+    {% endfor %}
+  </div>
+  <div class="mt-auto d-flex justify-content-between align-items-center compteurs">
+    <span title="Consultations"><i class="bi bi-eye"></i>{{ r.nb_consultations }}</span>
+    <span title="Téléchargements"><i class="bi bi-download"></i>{{ r.nb_telechargements }}</span>
+    <span title="Citations"><i class="bi bi-quote"></i>{{ r.nb_citations }}</span>
+    <span class="badge rounded-pill text-bg-light border" title="Version courante">{{ r.version_courante }}</span>
+  </div>
+</div>

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block titre %}{{ p.code_production }}{% endblock %}
+{% block contenu %}
+<div class="container">
+  <nav aria-label="fil d'Ariane" class="small mb-2">
+    <a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> ›
+    <a href="{{ url_for('catalogue.accueil', type=p.code_type) }}">{{ p.libelle_type }}</a> ›
+    <span class="text-muted">{{ p.code_production }}</span>
+  </nav>
+
+  {% if p.statut_validation != 'validee' %}
+  <div class="alert alert-{{ COULEUR_STATUT[p.statut_validation] }} py-2">
+    <i class="bi bi-hourglass-split"></i> Statut : <strong>{{ STATUTS[p.statut_validation] }}</strong>.
+    Cette production n'est pas encore dans le catalogue public ; ses consultations ne sont pas comptées.
+    {% if p.commentaire_validation %}<br>Commentaire de l'encadreur : {{ p.commentaire_validation }}{% endif %}
+  </div>
+  {% endif %}
+
+  <div class="panneau p-4 mb-4">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+      <span class="badge text-bg-light border">{{ p.libelle_type }}</span>
+      <span class="badge text-bg-{{ COULEUR_STATUT[p.statut_validation] }}">{{ STATUTS[p.statut_validation] }}</span>
+      <span class="code-prod">{{ p.code_production }}</span>
+    </div>
+    <h1 class="h4 fw-bold text-sv mb-2">{{ p.titre }}</h1>
+    <div class="mb-2">
+      {% for a in auteurs %}
+        <a href="{{ url_for('etudiants.portfolio', id_etudiant=a.id_etudiant) }}" class="me-2 text-decoration-none">
+          <i class="bi bi-person"></i> {{ a.prenom }} {{ a.nom }}</a><span class="small text-muted me-3">({{ ROLES_AUTEUR[a.role_auteur] | lower }}, {{ a.sigle_filiere }}, {{ a.sigle_etablissement }})</span>
+      {% endfor %}
+    </div>
+    <div class="small text-muted">
+      <i class="bi bi-building"></i> {{ p.nom_etablissement }}, {{ p.ville }} ({{ p.nom_pays }})
+      · <i class="bi bi-calendar3"></i> {{ p.date_publication | date_fr }}
+      · <i class="bi bi-diagram-3"></i> {{ p.grand_domaine ~ ' › ' if p.grand_domaine }}{{ p.nom_domaine }}
+      · <i class="bi bi-translate"></i> {{ LANGUES[p.langue] }}
+      · <i class="bi bi-c-circle"></i> {{ p.licence }}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-2">Résumé</div>
+        <p class="mb-3" style="text-align: justify">{{ p.resume }}</p>
+        <div class="panneau-titre mb-1">Mots-clés</div>
+        <div class="mb-3">{% for m in mots_cles %}<a class="mot-cle" href="{{ url_for('catalogue.accueil', mot_cle=m) }}">{{ m }}</a>{% else %}<span class="text-muted small">Aucun</span>{% endfor %}</div>
+        <div class="panneau-titre mb-1">Pays étudiés</div>
+        <div>{% for c in pays_couverts %}<a class="mot-cle" href="{{ url_for('catalogue.accueil', pays_etudie=c.code_iso) }}"><i class="bi bi-geo-alt"></i> {{ c.nom_pays }}</a>{% else %}<span class="text-muted small">Non renseigné</span>{% endfor %}</div>
+      </div>
+
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-3">Ressources associées</div>
+        {% if ressources %}
+        <div class="list-group list-group-flush">
+          {% for r in ressources %}
+          <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0" href="{{ r.url }}" target="_blank" rel="noopener">
+            <span><i class="bi {{ {'depot_code':'bi-github','application':'bi-window','jeu_donnees':'bi-table','presentation':'bi-easel','video':'bi-camera-video'}.get(r.type_ressource, 'bi-link-45deg') }} me-2"></i>
+              <strong>{{ TYPES_RESSOURCE[r.type_ressource] }}</strong> · {{ r.libelle }}</span>
+            <span class="small text-muted">{{ r.format or '' }}{{ ' · ' ~ r.licence if r.licence }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}<p class="text-muted small mb-0">Aucune ressource complémentaire (code, application ou données) n'a été liée.</p>{% endif %}
+      </div>
+
+      <div class="panneau p-4 mb-4" id="versions">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="panneau-titre">Historique des versions ({{ versions | length }})</div>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('depot.nouvelle_version', id_production=p.id_production) }}"><i class="bi bi-plus-circle"></i> Nouvelle version</a>
+        </div>
+        {% if versions %}
+        <ul class="frise">
+          {% for v in versions %}
+          <li class="{{ 'courante' if v.est_courante }}">
+            <div class="d-flex justify-content-between gap-3">
+              <div class="flex-grow-1">
+                <strong>{{ v.numero_version }}</strong>
+                {% if v.est_courante %}<span class="badge text-bg-warning ms-1">courante</span>{% endif %}
+                <span class="small text-muted ms-2">déposée le {{ v.date_depot | date_fr }} par {{ v.deposant }}{{ ' · ' ~ v.taille_ko ~ ' Ko' if v.taille_ko }}</span>
+                <div class="small">{{ v.note_modification }}</div>
+              </div>
+              <div class="text-end flex-shrink-0">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('catalogue.telecharger', id_production=p.id_production, id_version=v.id_version) }}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+                <div class="small text-muted">{{ v.nb_telechargements }} téléchargement{{ 's' if v.nb_telechargements > 1 }}</div>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="text-muted small mb-0">Aucune version déposée pour l'instant.</p>{% endif %}
+      </div>
+
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-2">Citée par ({{ citations | length }})</div>
+        {% for c in citations %}
+          <div class="small mb-1"><i class="bi bi-quote"></i>
+            {% if c.id_citante %}<a href="{{ url_for('catalogue.detail', id_production=c.id_citante) }}">{{ c.code_citante }} · {{ c.titre_citante }}</a>{% else %}{{ c.reference_externe }}{% endif %}
+            <span class="text-muted">({{ c.date_citation | date_fr }})</span></div>
+        {% else %}<p class="text-muted small mb-0">Pas encore de citation enregistrée.</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-2">Version courante</div>
+        {% if p.version_courante %}
+          <div class="fs-4 fw-bold text-sv">{{ p.version_courante }}</div>
+          <div class="small text-muted mb-3">déposée le {{ p.date_version_courante | date_fr }}</div>
+          <a class="btn btn-ocre w-100 mb-2" href="{{ url_for('catalogue.telecharger', id_production=p.id_production, id_version=p.id_version_courante) }}"><i class="bi bi-download"></i> Télécharger le PDF</a>
+        {% else %}<p class="small text-muted">Aucune version déposée.</p>{% endif %}
+        <div class="row text-center mt-2">
+          <div class="col"><div class="kpi fs-5">{{ p.nb_consultations }}</div><div class="small text-muted">vues</div></div>
+          <div class="col"><div class="kpi fs-5">{{ p.nb_telechargements }}</div><div class="small text-muted">téléch.</div></div>
+          <div class="col"><div class="kpi fs-5">{{ p.nb_partages }}</div><div class="small text-muted">partages</div></div>
+          <div class="col"><div class="kpi fs-5">{{ p.nb_citations }}</div><div class="small text-muted">citations</div></div>
+        </div>
+      </div>
+
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-2">Citer ce travail</div>
+        <p class="small mb-2">{% for a in auteurs %}{{ a.nom | title }} {{ a.prenom[0] }}.{{ ', ' if not loop.last }}{% endfor %} ({{ p.date_publication.year }}). <em>{{ p.titre }}</em>. {{ p.libelle_type }}, {{ p.sigle_etablissement }}. Seconde Vie, {{ p.code_production }}{{ ', version ' ~ p.version_courante if p.version_courante }}.</p>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('catalogue.bibtex', id_production=p.id_production) }}"><i class="bi bi-braces"></i> Export BibTeX</a>
+      </div>
+
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-2">Partager</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for k, v in canaux.items() %}
+          <form method="post" action="{{ url_for('catalogue.partager', id_production=p.id_production) }}">
+            <input type="hidden" name="canal" value="{{ k }}">
+            <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi {{ {'whatsapp':'bi-whatsapp','linkedin':'bi-linkedin','email':'bi-envelope','x':'bi-twitter-x','lien':'bi-link-45deg'}[k] }}"></i> {{ v }}</button>
+          </form>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-2">Encadrement et validation</div>
+        {% for e in encadrants %}
+          <div class="small mb-1"><i class="bi bi-mortarboard"></i> {{ e.titre }} {{ e.prenom }} {{ e.nom }} · {{ ROLES_ENCADRANT[e.role_encadrant] | lower }} <span class="text-muted">({{ e.rattachement }})</span></div>
+        {% else %}<div class="small text-muted">Aucun encadreur renseigné.</div>{% endfor %}
+        {% if p.statut_validation in ('validee', 'rejetee') %}
+          <hr class="my-2"><div class="small">{{ STATUTS[p.statut_validation] }} par {{ p.validateur }} le {{ p.date_validation | date_fr }}.</div>
+        {% endif %}
+      </div>
+
+      {% if p.nom_projet %}
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-2">Projet collectif</div>
+        <div class="fw-semibold small">{{ p.nom_projet }}</div>
+        <div class="small text-muted">{{ p.description_projet }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

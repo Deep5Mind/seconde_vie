@@ -1,0 +1,9 @@
+# Secrets : jamais versionnés
+.env
+**/.env
+# Fichiers temporaires
+__pycache__/
+*.pyc
+~$*
+.venv/
+venv/

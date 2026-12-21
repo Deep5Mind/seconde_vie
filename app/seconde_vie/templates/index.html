@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block titre %}Catalogue{% endblock %}
+{% block contenu %}
+<section class="bandeau py-4 mb-4">
+  <div class="container">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-6">
+        <h1 class="h3 fw-bold mb-1">Donner une seconde vie aux travaux des étudiants africains</h1>
+        <p class="mb-0 opacity-75">Mémoires, analyses, codes, applications et jeux de données, archivés avec leurs versions et retrouvables par pays, établissement, domaine ou mot-clé.</p>
+      </div>
+      <div class="col-lg-6">
+        <div class="row text-center g-2">
+          <div class="col"><div class="chiffre">{{ chiffres.productions }}</div><div class="legende">productions validées</div></div>
+          <div class="col"><div class="chiffre">{{ chiffres.etudiants }}</div><div class="legende">étudiants auteurs</div></div>
+          <div class="col"><div class="chiffre">{{ chiffres.etablissements }}</div><div class="legende">établissements</div></div>
+          <div class="col"><div class="chiffre">{{ chiffres.pays_couverts }}</div><div class="legende">pays étudiés</div></div>
+          <div class="col"><div class="chiffre">{{ chiffres.versions }}</div><div class="legende">versions archivées</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <form method="get" class="panneau p-3" action="{{ url_for('catalogue.accueil') }}">
+        <div class="panneau-titre mb-2"><i class="bi bi-funnel"></i> Recherche filtrée</div>
+        <div class="mb-2">
+          <label class="form-label small mb-1" for="q">Mots du titre ou du résumé</label>
+          <input class="form-control form-control-sm" id="q" name="q" value="{{ filtres.q }}" placeholder="ex. chômage, eau, prix">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small mb-1" for="pays">Pays de l'établissement</label>
+          <select class="form-select form-select-sm" id="pays" name="pays">
+            <option value="">Tous</option>
+            {% for x in ref.pays %}<option value="{{ x.code_iso }}" {{ 'selected' if filtres.pays == x.code_iso }}>{{ x.nom_pays }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small mb-1" for="pays_etudie">Pays étudié</label>
+          <select class="form-select form-select-sm" id="pays_etudie" name="pays_etudie">
+            <option value="">Tous</option>
+            {% for x in ref.tous_pays %}<option value="{{ x.code_iso }}" {{ 'selected' if filtres.pays_etudie == x.code_iso }}>{{ x.nom_pays }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small mb-1" for="etablissement">Établissement</label>
+          <select class="form-select form-select-sm" id="etablissement" name="etablissement">
+            <option value="">Tous</option>
+            {% for x in ref.etablissements %}<option value="{{ x.id_etablissement }}" {{ 'selected' if filtres.etablissement == x.id_etablissement|string }}>{{ x.sigle }} ({{ x.nom_pays }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small mb-1" for="domaine">Domaine d'étude</label>
+          <select class="form-select form-select-sm" id="domaine" name="domaine">
+            <option value="">Tous</option>
+            {% for x in ref.domaines %}<option value="{{ x.id_domaine }}" {{ 'selected' if filtres.domaine == x.id_domaine|string }}>{{ '\u00a0\u00a0\u00a0' if x.id_domaine_parent }}{{ x.nom_domaine }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small mb-1" for="type">Type de production</label>
+          <select class="form-select form-select-sm" id="type" name="type">
+            <option value="">Tous</option>
+            {% for x in ref.types %}<option value="{{ x.code_type }}" {{ 'selected' if filtres.type == x.code_type }}>{{ x.libelle_type }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small mb-1" for="mot_cle">Mot-clé</label>
+          <select class="form-select form-select-sm" id="mot_cle" name="mot_cle">
+            <option value="">Tous</option>
+            {% for x in ref.mots %}<option value="{{ x.libelle }}" {{ 'selected' if filtres.mot_cle == x.libelle }}>{{ x.libelle }} ({{ x.nb }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small mb-1" for="langue">Langue</label>
+            <select class="form-select form-select-sm" id="langue" name="langue">
+              <option value="">Toutes</option>
+              {% for k, v in LANGUES.items() %}<option value="{{ k }}" {{ 'selected' if filtres.langue == k }}>{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small mb-1" for="annee">Année</label>
+            <select class="form-select form-select-sm" id="annee" name="annee">
+              <option value="">Toutes</option>
+              {% for a in ref.annees %}<option value="{{ a }}" {{ 'selected' if filtres.annee == a|string }}>{{ a }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <input type="hidden" name="tri" value="{{ filtres.tri }}">
+        <button class="btn btn-sv btn-sm w-100" type="submit"><i class="bi bi-search"></i> Rechercher</button>
+        {% if filtre_actif %}<a class="btn btn-link btn-sm w-100 mt-1" href="{{ url_for('catalogue.accueil') }}">Effacer les filtres</a>{% endif %}
+      </form>
+    </aside>
+
+    <section class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div><strong>{{ total }}</strong> production{{ 's' if total > 1 }} validée{{ 's' if total > 1 }}{% if filtre_actif %} correspondant aux critères{% endif %}</div>
+        <form method="get" class="d-flex align-items-center gap-2">
+          {% for k, v in filtres.items() if v and k != 'tri' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+          <label class="small text-muted" for="tri">Trier par</label>
+          <select class="form-select form-select-sm w-auto" id="tri" name="tri" onchange="this.form.submit()">
+            {% for k, v in [('recent','Plus récentes'),('consultees','Plus consultées'),('telechargees','Plus téléchargées'),('citees','Plus citées'),('titre','Titre')] %}
+              <option value="{{ k }}" {{ 'selected' if filtres.tri == k }}>{{ v }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+
+      {% if resultats %}
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        {% for r in resultats %}<div class="col">{% include "partials/carte_production.html" %}</div>{% endfor %}
+      </div>
+      {% else %}
+      <div class="panneau p-4 text-center text-muted">Aucune production validée ne correspond à ces critères.</div>
+      {% endif %}
+
+      {% if nb_pages > 1 %}
+      <nav class="mt-4"><ul class="pagination pagination-sm justify-content-center">
+        {% for n in range(1, nb_pages + 1) %}
+          {% set args = dict(request.args) %}{% set _ = args.update({'page': n}) %}
+          <li class="page-item {{ 'active' if n == page }}"><a class="page-link" href="{{ url_for('catalogue.accueil', **args) }}">{{ n }}</a></li>
+        {% endfor %}
+      </ul></nav>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

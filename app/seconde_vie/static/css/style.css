@@ -1,0 +1,47 @@
+/* Seconde Vie : feuille de style complémentaire à Bootstrap 5.
+   Palette sobre : bleu nuit #113E7D (identique aux titres des documents
+   du projet) et ocre #E08A2E pour les accents. */
+:root {
+  --sv-bleu: #113E7D;
+  --sv-bleu-clair: #EEF3FA;
+  --sv-ocre: #E08A2E;
+}
+body { background: #f6f8fb; color: #1f2933; }
+.bg-sv { background: var(--sv-bleu); }
+.text-sv { color: var(--sv-bleu); }
+.btn-sv { background: var(--sv-bleu); color: #fff; border: none; }
+.btn-sv:hover { background: #0c2e5d; color: #fff; }
+.btn-ocre { background: var(--sv-ocre); color: #fff; border: none; }
+.btn-ocre:hover { background: #c4741f; color: #fff; }
+
+.bandeau { background: linear-gradient(120deg, var(--sv-bleu) 0%, #1d5aa8 100%); color: #fff; }
+.bandeau .chiffre { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.bandeau .legende { font-size: .8rem; opacity: .85; }
+
+.carte-prod { border: 1px solid #dfe6ef; border-radius: .6rem; transition: box-shadow .15s; background: #fff; }
+.carte-prod:hover { box-shadow: 0 .35rem 1rem rgba(17, 62, 125, .12); }
+.carte-prod h3 { font-size: 1rem; line-height: 1.35; }
+.carte-prod h3 a { color: var(--sv-bleu); text-decoration: none; }
+.code-prod { font-family: ui-monospace, Consolas, monospace; font-size: .75rem; color: #5b6b80; }
+.mot-cle { background: var(--sv-bleu-clair); color: var(--sv-bleu); border-radius: 1rem; padding: .1rem .55rem;
+           font-size: .75rem; text-decoration: none; display: inline-block; margin: 0 .2rem .25rem 0; }
+.compteurs { font-size: .8rem; color: #5b6b80; }
+.compteurs i { margin-right: .15rem; }
+
+.panneau { background: #fff; border: 1px solid #dfe6ef; border-radius: .6rem; }
+.panneau-titre { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #5b6b80; font-weight: 600; }
+
+.frise { list-style: none; padding-left: 0; border-left: 3px solid var(--sv-bleu-clair); margin-left: .4rem; }
+.frise li { position: relative; padding: 0 0 1rem 1.1rem; }
+.frise li::before { content: ""; position: absolute; left: -.55rem; top: .3rem; width: .8rem; height: .8rem;
+                    border-radius: 50%; background: #b9c7da; border: 2px solid #fff; }
+.frise li.courante::before { background: var(--sv-ocre); }
+
+.barre { background: var(--sv-bleu-clair); border-radius: .25rem; height: .7rem; }
+.barre > span { display: block; height: 100%; border-radius: .25rem; background: var(--sv-bleu); }
+.kpi { font-size: 1.7rem; font-weight: 700; color: var(--sv-bleu); }
+.table-sv thead th { background: var(--sv-bleu-clair); color: var(--sv-bleu); font-weight: 600; font-size: .85rem; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--sv-bleu); color: #fff;
+          display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 600; }
+.form-label { font-weight: 500; }
+.aide { font-size: .8rem; color: #5b6b80; }

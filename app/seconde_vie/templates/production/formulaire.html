@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block titre %}Déposer une production{% endblock %}
+{% block contenu %}
+{% set s = saisie or {} %}
+<div class="container">
+  <h1 class="h4 fw-bold text-sv mb-1">Déposer une production</h1>
+  <p class="text-muted small mb-4">La production est enregistrée au statut « soumise » avec sa version v1.0. Elle rejoint le catalogue public après validation par un encadreur.</p>
+
+  <form method="post" enctype="multipart/form-data" class="row g-4">
+    <div class="col-lg-8">
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-3">1. Notice descriptive</div>
+        <div class="mb-3">
+          <label class="form-label" for="titre">Titre *</label>
+          <input class="form-control" id="titre" name="titre" required minlength="10" maxlength="255" value="{{ s.titre }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="resume">Résumé *</label>
+          <textarea class="form-control" id="resume" name="resume" rows="5" required minlength="80">{{ s.resume }}</textarea>
+          <div class="aide">Au moins 80 caractères ; le résumé est indexé pour la recherche plein texte.</div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="id_type">Type *</label>
+            <select class="form-select" id="id_type" name="id_type" required>
+              <option value="">Choisir</option>
+              {% for t in ref.types %}<option value="{{ t.id_type }}" {{ 'selected' if s.id_type == t.id_type|string }}>{{ t.libelle_type }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="id_domaine">Domaine *</label>
+            <select class="form-select" id="id_domaine" name="id_domaine" required>
+              <option value="">Choisir</option>
+              {% for d in ref.domaines %}<option value="{{ d.id_domaine }}" {{ 'selected' if s.id_domaine == d.id_domaine|string }}>{{ '\u00a0\u00a0\u00a0' if d.id_domaine_parent }}{{ d.nom_domaine }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="date_publication">Date de publication *</label>
+            <input class="form-control" type="date" id="date_publication" name="date_publication" required value="{{ s.date_publication }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="id_etablissement">Établissement *</label>
+            <select class="form-select" id="id_etablissement" name="id_etablissement" required>
+              <option value="">Choisir</option>
+              {% for e in ref.etablissements %}<option value="{{ e.id_etablissement }}" {{ 'selected' if s.id_etablissement == e.id_etablissement|string }}>{{ e.sigle }} ({{ e.nom_pays }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="langue">Langue</label>
+            <select class="form-select" id="langue" name="langue">
+              {% for k, v in ref.langues.items() %}<option value="{{ k }}" {{ 'selected' if (s.langue or 'fr') == k }}>{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="licence">Licence de diffusion</label>
+            <select class="form-select" id="licence" name="licence">
+              {% for l in ref.licences %}<option value="{{ l }}" {{ 'selected' if (s.licence or 'CC-BY-4.0') == l }}>{{ l }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="mots_cles">Mots-clés</label>
+            <input class="form-control" id="mots_cles" name="mots_cles" value="{{ s.mots_cles }}" placeholder="chômage des jeunes, Sénégal, logit">
+            <div class="aide">Séparés par des virgules ; 10 au plus. Un mot-clé existant est réutilisé.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="pays">Pays étudiés</label>
+            <select class="form-select" id="pays" name="pays" multiple size="4">
+              {% for x in ref.pays %}<option value="{{ x.id_pays }}">{{ x.nom_pays }}</option>{% endfor %}
+            </select>
+            <div class="aide">Ctrl + clic pour en choisir plusieurs.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-3">2. Document et ressources</div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="fichier_pdf">Fichier PDF (v1.0)</label>
+            <input class="form-control" type="file" id="fichier_pdf" name="fichier_pdf" accept="application/pdf">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="url_pdf">ou adresse du PDF</label>
+            <input class="form-control" id="url_pdf" name="url_pdf" placeholder="https://..." value="{{ s.url_pdf }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="note">Note de version</label>
+            <input class="form-control" id="note" name="note" value="{{ s.note or 'Version initiale.' }}">
+          </div>
+        </div>
+        <div class="aide mb-2">Ressources associées (facultatives) : dépôt de code, application en ligne, jeu de données.</div>
+        {% for k in range(1, 4) %}
+        <div class="row g-2 mb-2">
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" name="ressource_type_{{ k }}" aria-label="Type de ressource {{ k }}">
+              {% for code, lib in ref.types_ressource.items() %}<option value="{{ code }}">{{ lib }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4"><input class="form-control form-control-sm" name="ressource_libelle_{{ k }}" placeholder="Libellé" aria-label="Libellé {{ k }}"></div>
+          <div class="col-md-5"><input class="form-control form-control-sm" name="ressource_url_{{ k }}" placeholder="https://github.com/..." aria-label="Adresse {{ k }}"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panneau p-4 mb-4">
+        <div class="panneau-titre mb-3">3. Auteurs et encadrement</div>
+        <div class="mb-3">
+          <label class="form-label" for="id_auteur">Auteur principal (déposant) *</label>
+          <select class="form-select" id="id_auteur" name="id_auteur" required>
+            <option value="">Choisir</option>
+            {% for e in ref.etudiants %}<option value="{{ e.id_etudiant }}" {{ 'selected' if s.id_auteur == e.id_etudiant|string }}>{{ e.nom }} {{ e.prenom }} ({{ e.sigle }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="coauteurs">Coauteurs</label>
+          <select class="form-select" id="coauteurs" name="coauteurs" multiple size="5">
+            {% for e in ref.etudiants %}<option value="{{ e.id_etudiant }}">{{ e.nom }} {{ e.prenom }} ({{ e.sigle }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="id_encadreur">Encadreur</label>
+          <select class="form-select" id="id_encadreur" name="id_encadreur">
+            <option value="">Aucun pour l'instant</option>
+            {% for e in ref.encadreurs %}<option value="{{ e.id_encadreur }}" {{ 'selected' if s.id_encadreur == e.id_encadreur|string }}>{{ e.titre }} {{ e.nom }} {{ e.prenom }} ({{ e.rattachement }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="role_encadrant">Rôle de l'encadreur</label>
+          <select class="form-select" id="role_encadrant" name="role_encadrant">
+            {% for k, v in ref.roles.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+          <div class="aide">Seul un encadreur de la production pourra la valider (RG-14).</div>
+        </div>
+        <button class="btn btn-sv w-100" type="submit"><i class="bi bi-cloud-arrow-up"></i> Enregistrer le dépôt</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
