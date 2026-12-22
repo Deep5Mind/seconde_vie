@@ -6,6 +6,7 @@
   <div class="fiche-tete">
     <span class="fiche-type">{{ r.libelle_type }}</span>
     <span class="code">{{ r.code_production }}</span>
+    <span class="statut statut-{{ r.statut_validation }}">{{ STATUTS[r.statut_validation] }}</span>
     {% if r.niveau_acces == 'interne' %}<span class="acces acces-interne">Interne</span>{% endif %}
   </div>
   <h3 class="fiche-titre"><a href="{{ url_for('catalogue.detail', id_production=r.id_production) }}">{{ r.titre }}</a></h3>

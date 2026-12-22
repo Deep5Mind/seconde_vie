@@ -8,7 +8,8 @@
       <h1 class="page-titre">Mon <span class="serif">espace</span></h1>
       <p class="chapeau mb-0">{{ g.compte.prenom }} {{ g.compte.nom }}, étudiant auteur.</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      {% set lien_portfolio = url_for('etudiants.portfolio', id_etudiant=g.compte.id_etudiant, _external=True) %}{% include "partials/copier_portfolio.html" %}
       <a class="btn btn-trait" href="{{ url_for('etudiants.portfolio', id_etudiant=g.compte.id_etudiant) }}">Voir mon portfolio</a>
       <a class="btn btn-encre" href="{{ url_for('depot.deposer') }}">Déposer un travail <span class="fleche">→</span></a>
     </div>
@@ -48,7 +49,8 @@
       <div class="small discret mb-1">à propos de <a href="{{ url_for('catalogue.detail', id_production=m.id_production) }}">{{ m.titre }}</a></div>
       <p class="mb-0">{{ m.contenu }}</p>
     </article>
-    {% else %}<p class="small discret mb-0">Aucun message. Les lecteurs de vos travaux validés peuvent vous écrire depuis la fiche.</p>{% endfor %}
+    {% else %}<p class="small discret mb-0">Aucun message. Les lecteurs de vos travaux en ligne peuvent vous écrire depuis la fiche.</p>{% endfor %}
   </section>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/copier.js') }}"></script>{% endblock %}

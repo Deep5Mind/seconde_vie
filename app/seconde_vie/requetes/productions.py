@@ -123,13 +123,19 @@ def deposer(d):
     Renvoie (id_production, code_production).
     """
     with transaction() as cur:
+        # L'établissement de la production est celui de l'auteur principal.
+        cur.execute("""SELECT dp.id_etablissement FROM etudiant e
+                         JOIN filiere f      ON f.id_filiere = e.id_filiere
+                         JOIN departement dp ON dp.id_departement = f.id_departement
+                        WHERE e.id_etudiant = %s""", (d["id_auteur"],))
+        etudiant = cur.fetchone()
         code = prochain_code(cur, d["date_publication"][:4])
         cur.execute("""
             INSERT INTO production (code_production, titre, resume, date_publication, langue, licence,
                                     niveau_acces, statut_validation, id_type, id_domaine, id_etablissement, id_projet)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, 'soumise', %s, %s, %s, NULL)""",
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NULL)""",
                     (code, d["titre"], d["resume"], d["date_publication"], d["langue"], d["licence"], d["niveau_acces"],
-                     d["id_type"], d["id_domaine"], d["id_etablissement"]))
+                     d["statut"], d["id_type"], d["id_domaine"], etudiant["id_etablissement"]))
         id_production = cur.lastrowid
 
         # Collaboration : l'auteur principal en premier, puis les coauteurs.
@@ -138,10 +144,6 @@ def deposer(d):
         for ordre, id_coauteur in enumerate(d["coauteurs"], start=2):
             cur.execute("INSERT INTO collaboration (id_production, id_etudiant, role_auteur, ordre_auteur) "
                         "VALUES (%s, %s, 'coauteur', %s)", (id_production, id_coauteur, ordre))
-
-        if d.get("id_encadreur"):
-            cur.execute("INSERT INTO encadrement (id_production, id_encadreur, role_encadrant) "
-                        "VALUES (%s, %s, %s)", (id_production, d["id_encadreur"], d["role_encadrant"]))
 
         # Mots-clés : le vocabulaire n'est jamais dupliqué (libellé unique).
         for libelle in d["mots_cles"]:
@@ -174,17 +176,17 @@ def _inserer_version(cur, id_production, code, numero, note, id_deposant, pdf, u
 
 
 # ------------------------------------------------------------------ modification de la notice (RG-28, RG-29)
-def modifier(id_production, niveau_acces, titre=None, resume=None):
-    """Titre et résumé ne changent que tant que la production n'est pas validée ;
-    elle repart alors vers l'encadreur au statut « soumise »."""
+def modifier(id_production, niveau_acces, titre=None, resume=None, statut_demande="soumise"):
+    """Titre et résumé ne changent que tant que la production n'est pas vérifiée. Elle est
+    alors en ligne sans vérification (« publiee ») ou repart en vérification (« soumise »)."""
     if titre is None:
         executer("UPDATE production SET niveau_acces = %s WHERE id_production = %s", (niveau_acces, id_production))
     else:
         executer("""UPDATE production
                        SET niveau_acces = %s, titre = %s, resume = %s,
-                           statut_validation = 'soumise', id_validateur = NULL, date_validation = NULL
+                           statut_validation = %s, id_validateur = NULL, date_validation = NULL
                      WHERE id_production = %s AND statut_validation <> 'validee'""",
-                 (niveau_acces, titre, resume, id_production))
+                 (niveau_acces, titre, resume, statut_demande, id_production))
 
 
 # ------------------------------------------------------------------ nouvelle version (Q6.2)
@@ -205,15 +207,23 @@ def ajouter_version(id_production, code, numero, note, id_deposant, pdf, url_pdf
 
 # ------------------------------------------------------------------ validation académique (Q6.1)
 def decider(id_production, decision, id_encadreur, commentaire):
-    """Applique la décision ; le déclencheur RG-14 contrôle le validateur."""
-    if decision == "en_revision":
-        executer("""UPDATE production SET statut_validation = 'en_revision', commentaire_validation = %s
-                     WHERE id_production = %s""", (commentaire or None, id_production))
-    else:
-        executer("""UPDATE production
-                       SET statut_validation = %s, id_validateur = %s, date_validation = NOW(),
-                           commentaire_validation = %s
-                     WHERE id_production = %s""", (decision, id_encadreur, commentaire or None, id_production))
+    """Applique la décision ; le déclencheur RG-14 contrôle le validateur.
+
+    L'administrateur qui décide d'un travail non confié en devient le rapporteur : la
+    décision garde ainsi son auteur, et le travail ne peut plus la contourner (RG-30)."""
+    with transaction() as cur:
+        if decision == "en_revision":
+            cur.execute("""UPDATE production SET statut_validation = 'en_revision', commentaire_validation = %s
+                            WHERE id_production = %s""", (commentaire or None, id_production))
+        else:
+            cur.execute("""UPDATE production
+                              SET statut_validation = %s, id_validateur = %s, date_validation = NOW(),
+                                  commentaire_validation = %s
+                            WHERE id_production = %s""", (decision, id_encadreur, commentaire or None, id_production))
+        cur.execute("SELECT COUNT(*) AS n FROM encadrement WHERE id_production = %s", (id_production,))
+        if cur.fetchone()["n"] == 0:
+            cur.execute("""INSERT INTO encadrement (id_production, id_encadreur, role_encadrant)
+                           VALUES (%s, %s, 'rapporteur')""", (id_production, id_encadreur))
 
 
 def statut(id_production):

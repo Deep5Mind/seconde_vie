@@ -35,7 +35,7 @@
     <div class="row align-items-end g-4">
       <div class="col-lg-7">
         <p class="intro-accroche">Le <em>GitHub</em> des économistes et des statisticiens juniors.</p>
-        <p class="intro-texte mb-0">Nous rassemblons ici les travaux des étudiants africains. Chaque travail est relu par un encadreur et garde l'historique de ses versions.</p>
+        <p class="intro-texte mb-0">Nous rassemblons ici les travaux des étudiants africains. Chaque auteur publie librement ou demande l'avis d'un encadreur, et garde l'historique de ses versions.</p>
       </div>
       <div class="col-lg-5">
         <div class="intro-actions justify-content-lg-end">
@@ -100,7 +100,7 @@
       <p class="discret mb-0">Les étapes suivies par un travail après son dépôt.</p>
     </div>
     <ol class="circuit list-unstyled mb-0">
-      {% for petit, grand in [("On commence ici", "Dépôt"), ("Un encadreur relit", "Revue"), ("Feu vert", "Validation"), ("Visible de tous", "Catalogue"), ("On améliore", "Versions"), ("Ça circule", "Citations")] %}
+      {% for petit, grand in [("On commence ici", "Dépôt"), ("Publier ou vérifier", "Choix"), ("Si on le demande", "Vérification"), ("En ligne", "Catalogue"), ("On améliore", "Versions"), ("Ça circule", "Citations")] %}
       <li class="etape"><span class="pastille" aria-hidden="true">{{ loop.index }}</span><small>{{ petit }}</small><strong>{{ grand }}</strong></li>
       {% endfor %}
     </ol>
@@ -115,12 +115,12 @@
 </section>
 {% endif %}
 
-<section class="section{{ ' pt-0' if not accueil_complet }}" id="catalogue" aria-label="Catalogue des productions validées">
+<section class="section{{ ' pt-0' if not accueil_complet }}" id="catalogue" aria-label="Catalogue des productions">
   <div class="container">
     {% if accueil_complet %}
     <div class="section-tete">
       <h2 class="section-titre">Le <span class="serif">catalogue</span></h2>
-      <p class="discret mb-0">Tous les travaux présentés ici ont été validés{{ ', y compris ceux réservés aux personnes connectées' if g.compte }}.</p>
+      <p class="discret mb-0">Un travail « Vérifié » a été relu par un encadreur. Un travail « Non vérifié » est publié par son auteur.</p>
     </div>
     {% endif %}
     <div class="row g-4">
@@ -142,7 +142,7 @@
             <label class="form-label" for="pays_etudie">Pays étudié</label>
             <select class="form-select form-select-sm" id="pays_etudie" name="pays_etudie">
               <option value="">Tous</option>
-              {% for x in ref.tous_pays %}<option value="{{ x.code_iso }}" {{ 'selected' if filtres.pays_etudie == x.code_iso }}>{{ x.nom_pays }}</option>{% endfor %}
+              {% for x in ref.pays_etudies %}<option value="{{ x.code_iso }}" {{ 'selected' if filtres.pays_etudie == x.code_iso }}>{{ x.nom_pays }}</option>{% endfor %}
             </select>
           </div>
           <div class="mb-2">
@@ -197,7 +197,7 @@
 
       <div class="col-lg-9">
         <div class="barre-resultats">
-          <p class="compte"><strong>{{ total }}</strong> production{{ 's' if total > 1 }} validée{{ 's' if total > 1 }}{% if filtre_actif %} correspondant aux critères{% endif %}</p>
+          <p class="compte"><strong>{{ total }}</strong> production{{ 's' if total > 1 }}{% if filtre_actif %} correspondant aux critères{% endif %}</p>
           <div class="d-flex flex-wrap align-items-center gap-3">
             <div class="bascule" role="group" aria-label="Affichage des résultats">
               <button type="button" data-vue="liste" aria-pressed="true">Liste</button>
@@ -220,7 +220,7 @@
           {% for r in resultats %}{% set n = (page - 1) * config.RESULTATS_PAR_PAGE + loop.index %}{% include "partials/carte_production.html" %}{% endfor %}
         </div>
         {% else %}
-        <div class="cadre-doux p-4 text-center discret">Aucune production validée ne correspond à ces critères.</div>
+        <div class="cadre-doux p-4 text-center discret">Aucune production ne correspond à ces critères.</div>
         {% endif %}
 
         {% if nb_pages > 1 %}

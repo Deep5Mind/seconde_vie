@@ -1,0 +1,5 @@
+{# Choix de l'auteur : en ligne tout de suite, ou après vérification. #}
+<label class="option"><input class="form-check-input" type="radio" name="publication" value="directe" required {{ 'checked' if publication == 'directe' }}>
+  <span><strong>Publier maintenant</strong><small>Le travail est en ligne avec la mention « Non vérifiée ».</small></span></label>
+<label class="option"><input class="form-check-input" type="radio" name="publication" value="verification" required {{ 'checked' if publication == 'verification' }}>
+  <span><strong>Faire vérifier d'abord</strong><small>Un de nos encadreurs le relit. Il est en ligne après son accord, avec la mention « Vérifiée ».</small></span></label>

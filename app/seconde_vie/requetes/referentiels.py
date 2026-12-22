@@ -14,6 +14,16 @@ def tous_les_pays():
     return lire_tout("SELECT id_pays, code_iso, nom_pays, sous_region FROM pays ORDER BY nom_pays")
 
 
+def pays_etudies():
+    """Pays étudiés par au moins une production en ligne (filtre de la recherche)."""
+    return lire_tout("""
+        SELECT DISTINCT pa.code_iso, pa.nom_pays
+          FROM couverture_geographique cg
+          JOIN pays pa               ON pa.id_pays = cg.id_pays
+          JOIN v_catalogue_interne c ON c.id_production = cg.id_production
+         ORDER BY pa.nom_pays""")
+
+
 def etablissements():
     return lire_tout("""
         SELECT e.id_etablissement, e.nom_etablissement, e.sigle, pa.nom_pays
@@ -48,11 +58,13 @@ def mots_cles_utilises():
 def filieres():
     """Formations proposées à l'inscription, rangées par établissement."""
     return lire_tout("""
-        SELECT f.id_filiere, f.nom_filiere, et.sigle, et.nom_etablissement
+        SELECT f.id_filiere, f.nom_filiere,
+               CONCAT(COALESCE(et.sigle, et.nom_etablissement), ' (', pa.nom_pays, ')') AS ecole
           FROM filiere f
           JOIN departement dp   ON dp.id_departement = f.id_departement
           JOIN etablissement et ON et.id_etablissement = dp.id_etablissement
-         ORDER BY et.sigle, f.nom_filiere""")
+          JOIN pays pa          ON pa.id_pays = et.id_pays
+         ORDER BY ecole, f.nom_filiere""")
 
 
 def niveaux():
@@ -62,23 +74,4 @@ def niveaux():
 def annees_publication():
     return [r["annee"] for r in lire_tout(
         "SELECT DISTINCT YEAR(date_publication) AS annee FROM production "
-        "WHERE statut_validation = 'validee' ORDER BY annee DESC")]
-
-
-def etudiants():
-    return lire_tout("""
-        SELECT e.id_etudiant, e.prenom, e.nom, et.sigle
-          FROM etudiant e
-          JOIN filiere f        ON f.id_filiere = e.id_filiere
-          JOIN departement dp   ON dp.id_departement = f.id_departement
-          JOIN etablissement et ON et.id_etablissement = dp.id_etablissement
-         ORDER BY e.nom, e.prenom""")
-
-
-def encadreurs():
-    return lire_tout("""
-        SELECT en.id_encadreur, en.titre, en.prenom, en.nom,
-               COALESCE(et.sigle, en.organisme_externe) AS rattachement
-          FROM encadreur en
-          LEFT JOIN etablissement et ON et.id_etablissement = en.id_etablissement
-         ORDER BY en.nom, en.prenom""")
+        "WHERE statut_validation IN ('publiee', 'validee') ORDER BY annee DESC")]

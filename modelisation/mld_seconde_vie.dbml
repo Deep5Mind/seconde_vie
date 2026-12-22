@@ -153,7 +153,7 @@ Table production {
   id_etablissement "smallint unsigned" [not null]
   id_projet "smallint unsigned"
   id_validateur "int unsigned"
-  Note: 'Productions académiques et techniques (notice descriptive) | ck_production_acces : `niveau_acces` in (\'public\',\'interne\',\'restreint\') | ck_production_code : `code_production` regexp \'^SV-[0-9]{4}-[0-9]{4}$\' | ck_production_decision : `statut_validation` not in (\'validee\',\'rejetee\') or `id_validateur` is not null and `date_validation` is not null | ck_production_langue : `langue` in (\'fr\',\'en\',\'pt\',\'ar\',\'es\',\'sw\') | ck_production_licence : `licence` in (\'CC-BY-4.0\',\'CC-BY-SA-4.0\',\'CC-BY-NC-4.0\',\'CC0-1.0\',\'MIT\',\'GPL-3.0\',\'tous_droits_reserves\') | ck_production_statut : `statut_validation` in (\'brouillon\',\'soumise\',\'en_revision\',\'validee\',\'rejetee\')'
+  Note: 'Productions académiques et techniques (notice descriptive) | ck_production_acces : `niveau_acces` in (\'public\',\'interne\',\'restreint\') | ck_production_code : `code_production` regexp \'^SV-[0-9]{4}-[0-9]{4}$\' | ck_production_decision : `statut_validation` not in (\'validee\',\'rejetee\') or `id_validateur` is not null and `date_validation` is not null | ck_production_langue : `langue` in (\'fr\',\'en\',\'pt\',\'ar\',\'es\',\'sw\') | ck_production_licence : `licence` in (\'CC-BY-4.0\',\'CC-BY-SA-4.0\',\'CC-BY-NC-4.0\',\'CC0-1.0\',\'MIT\',\'GPL-3.0\',\'tous_droits_reserves\') | ck_production_statut : `statut_validation` in (\'brouillon\',\'soumise\',\'en_revision\',\'publiee\',\'validee\',\'rejetee\')'
 }
 
 Table mot_cle {

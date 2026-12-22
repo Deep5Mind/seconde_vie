@@ -8,10 +8,13 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..acces import connexion_requise, peut_modifier
 from ..db import message_erreur_base
 from ..fichiers import est_url, pdf_valide
-from ..libelles import LANGUES, LICENCES, NIVEAUX_ACCES, ROLES_ENCADRANT, TYPES_RESSOURCE
-from ..requetes import productions, referentiels
+from ..libelles import LANGUES, LICENCES, NIVEAUX_ACCES, TYPES_RESSOURCE
+from ..requetes import comptes, etudiants, productions, referentiels
 
 bp = Blueprint("depot", __name__)
+
+# Choix de l'auteur : mettre en ligne tout de suite, ou demander une vérification.
+PUBLICATION = {"directe": "publiee", "verification": "soumise"}
 
 
 def _entier(valeur):
@@ -52,11 +55,14 @@ def _notice_modifiable(id_production):
     return p
 
 
-def _references_formulaire():
+def _references_formulaire(coauteurs=(), pays=()):
+    """Listes du formulaire ; coauteurs et pays déjà choisis sont repris après une erreur."""
+    tous = referentiels.tous_les_pays()
     return dict(types=referentiels.types_production(), domaines=referentiels.domaines(),
-                etablissements=referentiels.etablissements(), etudiants=referentiels.etudiants(),
-                encadreurs=referentiels.encadreurs(), pays=referentiels.tous_les_pays(),
-                langues=LANGUES, licences=LICENCES, roles=ROLES_ENCADRANT, types_ressource=TYPES_RESSOURCE)
+                pays=[{"id": p["id_pays"], "nom": p["nom_pays"]} for p in tous],
+                pays_choisis=[{"id": p["id_pays"], "nom": p["nom_pays"]} for p in tous if p["id_pays"] in pays],
+                coauteurs=etudiants.par_ids(coauteurs),
+                langues=LANGUES, licences=LICENCES, types_ressource=TYPES_RESSOURCE)
 
 
 @bp.route("/deposer", methods=["GET", "POST"])
@@ -74,11 +80,9 @@ def deposer():
             "niveau_acces": f.get("niveau_acces", "public"),
             "id_type": _entier(f.get("id_type")),
             "id_domaine": _entier(f.get("id_domaine")),
-            "id_etablissement": _entier(f.get("id_etablissement")),
+            "statut": PUBLICATION.get(f.get("publication")),
             "id_auteur": g.compte["id_etudiant"],     # l'auteur principal est la personne connectée
             "coauteurs": [],
-            "id_encadreur": _entier(f.get("id_encadreur")),
-            "role_encadrant": f.get("role_encadrant", "directeur"),
             "mots_cles": _mots_cles(f.get("mots_cles")),
             "pays": sorted({i for i in map(_entier, f.getlist("pays")) if i}),
             "note": f.get("note", "").strip() or "Version initiale.",
@@ -99,10 +103,10 @@ def deposer():
             erreurs.append("La date de publication est invalide.")
         if d["langue"] not in LANGUES or d["licence"] not in LICENCES or d["niveau_acces"] not in NIVEAUX_ACCES:
             erreurs.append("Langue, licence ou niveau d'accès inconnu.")
-        if not all([d["id_type"], d["id_domaine"], d["id_etablissement"]]):
-            erreurs.append("Le type, le domaine et l'établissement sont obligatoires.")
-        if d["role_encadrant"] not in ROLES_ENCADRANT:
-            erreurs.append("Rôle d'encadrement inconnu.")
+        if not all([d["id_type"], d["id_domaine"]]):
+            erreurs.append("Le type et le domaine sont obligatoires.")
+        if not d["statut"]:
+            erreurs.append("Choisissez de publier maintenant ou de faire vérifier le travail.")
 
         for k in range(1, 4):
             url = f.get(f"ressource_url_{k}", "").strip()
@@ -119,16 +123,16 @@ def deposer():
         if erreurs:
             for e in erreurs:
                 flash(e, "danger")
-            return render_template("production/formulaire.html", ref=_references_formulaire(), saisie=f), 400
+            return render_template("production/formulaire.html", ref=_references_formulaire(d["coauteurs"], d["pays"]), saisie=f), 400
 
         try:
             id_production, code = productions.deposer(d)
         except pymysql.MySQLError as exc:
             flash(message_erreur_base(exc), "danger")
-            return render_template("production/formulaire.html", ref=_references_formulaire(), saisie=f), 400
-        flash(f"Production enregistrée sous le code {code}, au statut « soumise ». "
-              + ("Elle sera publiée après la décision de l'encadreur." if d["id_encadreur"]
-                 else "Projet sans encadreur : c'est l'administrateur qui la validera."), "success")
+            return render_template("production/formulaire.html", ref=_references_formulaire(d["coauteurs"], d["pays"]), saisie=f), 400
+        flash(f"Production enregistrée sous le code {code}. "
+              + ("Elle est en ligne, avec la mention « Non vérifiée »." if d["statut"] == "publiee"
+                 else "Elle sera en ligne après l'accord d'un encadreur."), "success")
         return redirect(url_for("catalogue.detail", id_production=id_production))
 
     return render_template("production/formulaire.html", ref=_references_formulaire(),
@@ -141,11 +145,15 @@ def modifier(id_production):
     """Niveau d'accès à tout moment ; titre et résumé seulement avant la validation (RG-29)."""
     p = _notice_modifiable(id_production)
     figee = p["statut_validation"] == "validee"
+    # RG-30 : un travail confié à un encadreur attend sa décision, l'auteur ne choisit plus.
+    choix_libre = not figee and not comptes.encadreurs_de(id_production)
     if request.method == "POST":
         f = request.form
         niveau, titre, resume = f.get("niveau_acces"), f.get("titre", "").strip()[:255], f.get("resume", "").strip()
         if niveau not in NIVEAUX_ACCES:
             flash("Niveau d'accès inconnu.", "danger")
+        elif choix_libre and f.get("publication") not in PUBLICATION:
+            flash("Choisissez de publier maintenant ou de faire vérifier le travail.", "danger")
         elif not figee and (len(titre) < 10 or len(resume) < 80):
             flash("Le titre doit compter au moins 10 caractères et le résumé au moins 80.", "danger")
         else:
@@ -153,15 +161,16 @@ def modifier(id_production):
                 if figee:
                     productions.modifier(id_production, niveau)
                 else:
-                    productions.modifier(id_production, niveau, titre, resume)
+                    statut = PUBLICATION[f["publication"]] if choix_libre else "soumise"
+                    productions.modifier(id_production, niveau, titre, resume, statut)
             except pymysql.MySQLError as exc:
                 flash(message_erreur_base(exc), "danger")
             else:
-                flash("Modification enregistrée." if figee
-                      else "Modification enregistrée ; la production attend une nouvelle décision.", "success")
+                flash("Modification enregistrée." if figee or statut == "publiee"
+                      else "Modification enregistrée ; la production attend d'être vérifiée.", "success")
                 return redirect(url_for("catalogue.detail", id_production=id_production))
         p = dict(p, titre=p["titre"] if figee else titre, resume=p["resume"] if figee else resume)
-    return render_template("production/modifier.html", p=p, figee=figee)
+    return render_template("production/modifier.html", p=p, figee=figee, choix_libre=choix_libre)
 
 
 @bp.route("/production/<int:id_production>/nouvelle-version", methods=["GET", "POST"])

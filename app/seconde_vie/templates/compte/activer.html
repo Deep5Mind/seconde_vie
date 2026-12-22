@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}Choisir son mot de passe{% endblock %}
+{% block contenu %}
+<div class="container">
+  <section class="page-tete">
+    <h1 class="page-titre">Bienvenue, <span class="serif">{{ compte.prenom }}</span></h1>
+    <p class="chapeau mb-0">Choisissez votre mot de passe pour ouvrir votre espace encadreur. Vous vous connecterez ensuite avec {{ compte.email }}.</p>
+  </section>
+  <form method="post" class="cadre etape-form" style="max-width: 520px">
+    <input type="hidden" name="jeton" value="{{ jeton() }}">
+    <div class="mb-3"><label class="form-label" for="mot_de_passe">Mot de passe</label>
+      <input class="form-control" type="password" id="mot_de_passe" name="mot_de_passe" required minlength="8" autocomplete="new-password">
+      <div class="aide">Au moins 8 caractères.</div></div>
+    <div class="mb-3"><label class="form-label" for="confirmation">Le même, pour vérifier</label>
+      <input class="form-control" type="password" id="confirmation" name="confirmation" required minlength="8" autocomplete="new-password"></div>
+    <button class="btn btn-encre" type="submit">Enregistrer <span class="fleche">→</span></button>
+  </form>
+</div>
+{% endblock %}

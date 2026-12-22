@@ -21,8 +21,8 @@
   </section>
 
   <div class="tuiles mb-4">
-    {% for valeur, legende in [(ind.deposees, 'productions déposées'), (ind.validees, 'validées'), (ind.en_attente, 'en attente de décision'), (ind.consultations, 'consultations'), (ind.telechargements, 'téléchargements'), (ind.citations, 'citations')] %}
-    <div class="{{ 'accent' if loop.index == 3 }}"><strong>{{ valeur }}</strong><span>{{ legende }}</span></div>
+    {% for valeur, legende in [(ind.validees, 'vérifiées'), (ind.en_attente, 'à vérifier'), (ind.non_verifiees, 'publiées sans vérification'), (ind.consultations, 'consultations'), (ind.telechargements, 'téléchargements'), (ind.citations, 'citations')] %}
+    <div class="{{ 'accent' if loop.index == 2 }}"><strong>{{ valeur }}</strong><span>{{ legende }}</span></div>
     {% endfor %}
   </div>
 

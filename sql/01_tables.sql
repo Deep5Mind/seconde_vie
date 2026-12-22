@@ -283,7 +283,8 @@ CREATE TABLE production (
      'tous_droits_reserves')),
   CONSTRAINT ck_production_acces CHECK (niveau_acces IN ('public', 'interne', 'restreint')),
   CONSTRAINT ck_production_statut CHECK (statut_validation IN
-    ('brouillon', 'soumise', 'en_revision', 'validee', 'rejetee')),
+    -- « publiee » : mise en ligne par l'auteur sans vérification ; « validee » : vérifiée par un encadreur.
+    ('brouillon', 'soumise', 'en_revision', 'publiee', 'validee', 'rejetee')),
   -- Une décision (validée ou rejetée) porte toujours un validateur et une date.
   CONSTRAINT ck_production_decision CHECK
     (statut_validation NOT IN ('validee', 'rejetee')

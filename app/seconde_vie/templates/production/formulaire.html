@@ -1,12 +1,22 @@
 {% extends "base.html" %}
 {% block titre %}Déposer une production{% endblock %}
+{# Champ de recherche à choix multiples (static/js/choix.js) : les propositions viennent
+   d'une liste écrite dans la page ou d'une adresse interrogée pendant la saisie. #}
+{% macro choix(nom, id, invite, choisis, liste=None, adresse='') %}
+<div class="choix" data-nom="{{ nom }}" data-adresse="{{ adresse }}">
+  <div class="choix-valeurs">{% for x in choisis %}<span class="choix-valeur">{{ x.nom }}<input type="hidden" name="{{ nom }}" value="{{ x.id }}"><button type="button" aria-label="Retirer {{ x.nom }}">×</button></span>{% endfor %}</div>
+  <input class="form-control" id="{{ id }}" type="text" autocomplete="off" placeholder="{{ invite }}">
+  <ul class="choix-liste" hidden></ul>
+  {% if liste %}<script type="application/json">{{ liste | tojson }}</script>{% endif %}
+</div>
+{% endmacro %}
 {% block contenu %}
-{% set s = saisie or {} %}
+{% set s = saisie or {} %}{% set publication = s.publication %}
 <div class="container">
   <section class="page-tete">
     <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › Dépôt</nav>
     <h1 class="page-titre">Déposer une <span class="serif">production</span></h1>
-    <p class="chapeau mb-0">La production est enregistrée au statut « soumise » avec sa version v1.0. Elle est publiée après la décision de l'encadreur ou, pour un projet personnel, de l'administrateur.</p>
+    <p class="chapeau mb-0">Vous choisissez de publier votre travail tout de suite ou de le faire vérifier par un de nos encadreurs avant sa mise en ligne.</p>
   </section>
 
   <form method="post" enctype="multipart/form-data" class="row g-4">
@@ -42,20 +52,13 @@
             <label class="form-label" for="date_publication">Date de publication *</label>
             <input class="form-control" type="date" id="date_publication" name="date_publication" required value="{{ s.date_publication }}">
           </div>
-          <div class="col-md-4">
-            <label class="form-label" for="id_etablissement">Établissement *</label>
-            <select class="form-select" id="id_etablissement" name="id_etablissement" required>
-              <option value="">Choisir</option>
-              {% for e in ref.etablissements %}<option value="{{ e.id_etablissement }}" {{ 'selected' if s.id_etablissement == e.id_etablissement|string }}>{{ e.sigle }} ({{ e.nom_pays }})</option>{% endfor %}
-            </select>
-          </div>
-          <div class="col-md-4">
+          <div class="col-md-6">
             <label class="form-label" for="langue">Langue</label>
             <select class="form-select" id="langue" name="langue">
               {% for k, v in ref.langues.items() %}<option value="{{ k }}" {{ 'selected' if (s.langue or 'fr') == k }}>{{ v }}</option>{% endfor %}
             </select>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-6">
             <label class="form-label" for="licence">Licence de diffusion</label>
             <select class="form-select" id="licence" name="licence">
               {% for l in ref.licences %}<option value="{{ l }}" {{ 'selected' if (s.licence or 'CC-BY-4.0') == l }}>{{ l }}</option>{% endfor %}
@@ -67,11 +70,9 @@
             <div class="aide">Séparés par des virgules ; 10 au plus. Un mot-clé existant est réutilisé.</div>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="pays">Pays étudiés</label>
-            <select class="form-select" id="pays" name="pays" multiple size="4">
-              {% for x in ref.pays %}<option value="{{ x.id_pays }}">{{ x.nom_pays }}</option>{% endfor %}
-            </select>
-            <div class="aide">Ctrl + clic pour en choisir plusieurs.</div>
+            <label class="form-label" for="choix-pays">Pays étudiés</label>
+            {{ choix('pays', 'choix-pays', 'Tapez le nom d\'un pays', ref.pays_choisis, liste=ref.pays) }}
+            <div class="aide">Vous pouvez en ajouter plusieurs.</div>
           </div>
         </div>
       </fieldset>
@@ -109,31 +110,20 @@
 
     <div class="col-lg-4">
       <fieldset class="cadre etape-form">
-        <legend class="cadre-titre"><span class="pastille">3</span> Auteurs et encadrement</legend>
+        <legend class="cadre-titre"><span class="pastille">3</span> Auteurs et publication</legend>
         <div class="mb-3">
           <span class="form-label d-block">Auteur principal (déposant)</span>
           <strong>{{ g.compte.prenom }} {{ g.compte.nom }}</strong>
         </div>
         <div class="mb-3">
-          <label class="form-label" for="coauteurs">Coauteurs</label>
-          <select class="form-select" id="coauteurs" name="coauteurs" multiple size="5">
-            {% for e in ref.etudiants if e.id_etudiant != g.compte.id_etudiant %}<option value="{{ e.id_etudiant }}">{{ e.nom }} {{ e.prenom }} ({{ e.sigle }})</option>{% endfor %}
-          </select>
+          <label class="form-label" for="choix-coauteurs">Coauteurs</label>
+          {{ choix('coauteurs', 'choix-coauteurs', 'Tapez un nom ou une école', ref.coauteurs, adresse=url_for('etudiants.recherche')) }}
+          <div class="aide">Un coauteur doit avoir un compte. Il peut venir d'une autre école.</div>
         </div>
-        <div class="mb-3">
-          <label class="form-label" for="id_encadreur">Encadreur</label>
-          <select class="form-select" id="id_encadreur" name="id_encadreur">
-            <option value="">Aucun (projet personnel)</option>
-            {% for e in ref.encadreurs %}<option value="{{ e.id_encadreur }}" {{ 'selected' if s.id_encadreur == e.id_encadreur|string }}>{{ e.titre }} {{ e.nom }} {{ e.prenom }} ({{ e.rattachement }})</option>{% endfor %}
-          </select>
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="role_encadrant">Rôle de l'encadreur</label>
-          <select class="form-select" id="role_encadrant" name="role_encadrant">
-            {% for k, v in ref.roles.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
-          </select>
-          <div class="aide">Lui seul pourra valider la production (RG-14). Sans encadreur, c'est l'administrateur.</div>
-        </div>
+        <fieldset class="mb-3">
+          <legend class="form-label">Publication *</legend>
+          {% include "partials/publication.html" %}
+        </fieldset>
         <div class="mb-3">
           <label class="form-label" for="niveau_acces">Niveau d'accès</label>
           <select class="form-select" id="niveau_acces" name="niveau_acces">
@@ -141,9 +131,10 @@
           </select>
           <div class="aide">Vous pourrez le changer à tout moment.</div>
         </div>
-        <button class="btn btn-encre w-100" type="submit">Enregistrer le dépôt <span class="fleche">→</span></button>
+        <button class="btn btn-encre w-100" type="submit">Déposer le travail <span class="fleche">→</span></button>
       </fieldset>
     </div>
   </form>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/choix.js') }}"></script>{% endblock %}

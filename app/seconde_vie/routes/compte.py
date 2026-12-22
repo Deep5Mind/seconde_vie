@@ -6,13 +6,14 @@ import pymysql
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
-from ..acces import connexion_requise, ouvrir_session, peut_decider, peut_modifier
+from ..acces import compte_a_activer, connexion_requise, ouvrir_session, peut_decider, peut_modifier
 from ..db import message_erreur_base
+from ..libelles import DIPLOMES, TITRES, TYPES_ETABLISSEMENT, VISIBLES
 from ..requetes import comptes, etudiants, productions, referentiels
 
 bp = Blueprint("compte", __name__)
 
-DECISIONS = {"validee": "validée", "en_revision": "renvoyée en révision", "rejetee": "rejetée"}
+DECISIONS = {"validee": "vérifiée", "en_revision": "renvoyée à son auteur pour correction", "rejetee": "refusée"}
 EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]{2,}")
 
 
@@ -65,14 +66,15 @@ def inscription():
             erreurs.append("L'adresse électronique est invalide.")
         elif comptes.email_utilise(d["email"]):
             erreurs.append("Un compte existe déjà avec cette adresse.")
-        if not d["id_filiere"] or not d["id_niveau"]:
-            erreurs.append("Choisissez votre formation et votre niveau.")
+        if f.get("id_filiere") == "autre":
+            d["nouvelle_formation"] = _nouvelle_formation(f, erreurs)
+        elif not d["id_filiere"]:
+            erreurs.append("Choisissez votre formation.")
+        if not d["id_niveau"]:
+            erreurs.append("Choisissez votre niveau.")
         if not d["annee_entree"] or not 1990 <= d["annee_entree"] <= dt.date.today().year:
             erreurs.append("L'année d'entrée est invalide.")
-        if len(d["mot_de_passe"]) < 8:
-            erreurs.append("Le mot de passe doit compter au moins 8 caractères.")
-        elif d["mot_de_passe"] != f.get("confirmation", ""):
-            erreurs.append("Les deux mots de passe sont différents.")
+        _mot_de_passe(f, erreurs)
         if not erreurs:
             try:
                 ouvrir_session(comptes.inscrire(d))
@@ -83,7 +85,47 @@ def inscription():
         for e in erreurs:
             flash(e, "danger")
     return render_template("compte/inscription.html", s=f, filieres=referentiels.filieres(),
-                           niveaux=referentiels.niveaux(), annee=dt.date.today().year), 400 if erreurs else 200
+                           niveaux=referentiels.niveaux(), pays=referentiels.tous_les_pays(),
+                           types_ecole=TYPES_ETABLISSEMENT, diplomes=DIPLOMES, annee=dt.date.today().year), 400 if erreurs else 200
+
+
+def _nouvelle_formation(f, erreurs):
+    """École ou formation absente de la liste, saisie par l'étudiant."""
+    n = {"ecole": " ".join(f.get("ecole", "").split())[:150], "sigle": f.get("sigle", "").strip()[:20],
+         "type": f.get("type_ecole", ""), "ville": f.get("ville", "").strip()[:80], "id_pays": f.get("id_pays", type=int),
+         "formation": " ".join(f.get("formation", "").split())[:150], "diplome": f.get("diplome", "")}
+    if not all(n.values()) or n["type"] not in TYPES_ETABLISSEMENT or n["diplome"] not in DIPLOMES:
+        erreurs.append("Remplissez toutes les informations sur votre école et votre formation.")
+    return n
+
+
+def _mot_de_passe(f, erreurs):
+    mdp = f.get("mot_de_passe", "")
+    if len(mdp) < 8:
+        erreurs.append("Le mot de passe doit compter au moins 8 caractères.")
+    elif mdp != f.get("confirmation", ""):
+        erreurs.append("Les deux mots de passe sont différents.")
+    return mdp
+
+
+@bp.route("/activer/<jeton>", methods=["GET", "POST"])
+def activer(jeton):
+    """L'encadreur ajouté par l'administrateur choisit son mot de passe."""
+    compte = compte_a_activer(jeton)
+    if compte is None:
+        flash("Ce lien n'est plus valable. Demandez-en un nouveau à l'administrateur.", "warning")
+        return redirect(url_for("compte.connexion"))
+    erreurs = []
+    if request.method == "POST":
+        mdp = _mot_de_passe(request.form, erreurs)
+        if not erreurs:
+            comptes.choisir_mot_de_passe(compte["id_compte"], mdp)
+            ouvrir_session(compte["id_compte"])
+            flash("Mot de passe enregistré. Voici votre espace.", "success")
+            return redirect(url_for("compte.espace"))
+        for e in erreurs:
+            flash(e, "danger")
+    return render_template("compte/activer.html", compte=compte), 400 if erreurs else 200
 
 
 # ------------------------------------------------------------------ espace personnel
@@ -96,9 +138,13 @@ def espace():
         comptes.marquer_lus(c["id_etudiant"])       # affichés une fois comme « nouveaux »
         return render_template("compte/espace_etudiant.html", messages=messages,
                                productions=etudiants.productions(c["id_etudiant"]))
+    gestion = {}
+    if c["est_admin"]:
+        gestion = dict(a_confier=comptes.a_confier(), encadreurs=comptes.encadreurs_et_charge(), titres=TITRES,
+                       activation=session.pop("activation", None))     # le lien n'est montré qu'une fois
     return render_template("compte/espace_encadreur.html",
                            attente=comptes.a_valider(c["id_encadreur"], c["est_admin"]),
-                           encadrees=comptes.productions_encadrees(c["id_encadreur"]))
+                           encadrees=comptes.productions_encadrees(c["id_encadreur"]), **gestion)
 
 
 @bp.route("/production/<int:id_production>/decision", methods=["POST"])
@@ -108,14 +154,17 @@ def decision(id_production):
     validateur (déclencheur RG-14)."""
     choix = request.form.get("decision")
     commentaire = request.form.get("commentaire", "").strip()[:500]
-    if productions.statut(id_production) not in ("soumise", "en_revision"):
+    statut = productions.statut(id_production)
+    # L'administrateur peut aussi retirer du site un travail publié sans vérification.
+    retrait = statut == "publiee" and choix == "rejetee" and g.compte["est_admin"]
+    if statut not in ("soumise", "en_revision") and not retrait:
         flash("Cette production n'attend pas de décision.", "warning")
     elif not peut_decider(id_production):
-        flash("Vous n'encadrez pas cette production (RG-14).", "danger")
+        flash("Cette production ne vous est pas confiée (RG-14).", "danger")
     elif choix not in DECISIONS:
         flash("Décision inconnue.", "danger")
     elif choix == "rejetee" and not commentaire:
-        flash("Un rejet doit être motivé par un commentaire (RG-15).", "danger")
+        flash("Un refus doit être expliqué dans le commentaire (RG-15).", "danger")
     else:
         try:
             productions.decider(id_production, choix, g.compte["id_encadreur"], commentaire)
@@ -128,9 +177,9 @@ def decision(id_production):
 # ------------------------------------------------------------------ message aux auteurs
 @bp.route("/production/<int:id_production>/message", methods=["POST"])
 def message(id_production):
-    """RG-27 : on peut écrire aux auteurs de toute production validée, même
+    """RG-27 : on peut écrire aux auteurs de toute production en ligne, même
     si sa lecture est restreinte."""
-    if productions.statut(id_production) != "validee" or peut_modifier(id_production):
+    if productions.statut(id_production) not in VISIBLES or peut_modifier(id_production):
         abort(404)
     contenu = request.form.get("contenu", "").strip()
     nom = request.form.get("nom", "").strip()[:120]

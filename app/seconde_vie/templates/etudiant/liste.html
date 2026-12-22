@@ -10,7 +10,7 @@
   <div class="cadre px-3 pb-2">
     <div class="table-responsive">
       <table class="table table-sv align-middle">
-        <thead><tr><th>Étudiant</th><th>Formation</th><th>Niveau</th><th>Établissement</th><th class="text-end">Productions validées</th></tr></thead>
+        <thead><tr><th>Étudiant</th><th>Formation</th><th>Niveau</th><th>Établissement</th><th class="text-end">Productions en ligne</th></tr></thead>
         <tbody>
         {% for e in etudiants %}
           <tr>
@@ -18,7 +18,7 @@
             <td class="small">{{ e.nom_filiere }}</td>
             <td><span class="code">{{ e.code_niveau }}</span></td>
             <td class="small">{{ e.sigle_etablissement }} ({{ e.nom_pays }})</td>
-            <td class="text-end nombre">{{ e.nb_validees }}</td>
+            <td class="text-end nombre">{{ e.nb_en_ligne }}</td>
           </tr>
         {% endfor %}
         </tbody>

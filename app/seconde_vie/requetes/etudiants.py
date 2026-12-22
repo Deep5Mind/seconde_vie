@@ -2,19 +2,41 @@
 from ..db import lire_tout, lire_un
 
 
+_NOMS = """
+    SELECT e.id_etudiant AS id, CONCAT(e.nom, ' ', e.prenom, ' (', COALESCE(et.sigle, et.nom_etablissement), ')') AS nom
+      FROM etudiant e
+      JOIN filiere f        ON f.id_filiere = e.id_filiere
+      JOIN departement dp   ON dp.id_departement = f.id_departement
+      JOIN etablissement et ON et.id_etablissement = dp.id_etablissement """
+
+
 def liste():
     return lire_tout("""
         SELECT e.id_etudiant, e.prenom, e.nom, f.sigle_filiere, f.nom_filiere, n.code_niveau,
                et.sigle AS sigle_etablissement, pa.nom_pays,
                (SELECT COUNT(*) FROM collaboration c JOIN production p ON p.id_production = c.id_production
-                 WHERE c.id_etudiant = e.id_etudiant AND p.statut_validation = 'validee') AS nb_validees
+                 WHERE c.id_etudiant = e.id_etudiant AND p.statut_validation IN ('publiee', 'validee')) AS nb_en_ligne
           FROM etudiant e
           JOIN filiere f        ON f.id_filiere = e.id_filiere
           JOIN niveau_etude n   ON n.id_niveau = e.id_niveau
           JOIN departement dp   ON dp.id_departement = f.id_departement
           JOIN etablissement et ON et.id_etablissement = dp.id_etablissement
           JOIN pays pa          ON pa.id_pays = et.id_pays
-         ORDER BY nb_validees DESC, e.nom, e.prenom""")
+         ORDER BY nb_en_ligne DESC, e.nom, e.prenom""")
+
+
+def rechercher(texte, sauf, n=8):
+    """Étudiants inscrits dont le nom, le prénom ou l'école contient tous les mots saisis."""
+    mots = [m for m in texte.split() if m][:4]
+    condition = " AND ".join(["CONCAT_WS(' ', e.prenom, e.nom, et.sigle) LIKE %s"] * len(mots))
+    valeurs = ["%" + m.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%" for m in mots]
+    return lire_tout(_NOMS + f"WHERE e.id_etudiant <> %s AND {condition} ORDER BY e.nom, e.prenom LIMIT %s",
+                     [sauf] + valeurs + [n]) if mots else []
+
+
+def par_ids(ids):
+    """Reprise des coauteurs déjà choisis quand le formulaire est à corriger."""
+    return lire_tout(_NOMS + f"WHERE e.id_etudiant IN ({', '.join(['%s'] * len(ids))})", ids) if ids else []
 
 
 def profil(id_etudiant):
@@ -62,7 +84,7 @@ def productions(id_etudiant):
 def synthese(id_etudiant):
     """Q3.5 : indicateurs façon Google Scholar, dont l'indice h."""
     return lire_un("""
-        SELECT COUNT(*)                                  AS productions_validees,
+        SELECT COUNT(*)                                  AS productions_en_ligne,
                COALESCE(SUM(s.nb_consultations), 0)      AS consultations,
                COALESCE(SUM(s.nb_telechargements), 0)    AS telechargements,
                COALESCE(SUM(s.nb_citations), 0)          AS citations,
@@ -71,4 +93,4 @@ def synthese(id_etudiant):
                   FROM collaboration c
                   JOIN production p                ON p.id_production = c.id_production
                   JOIN v_visibilite_production vis ON vis.id_production = p.id_production
-                 WHERE c.id_etudiant = %s AND p.statut_validation = 'validee') s""", (id_etudiant,))
+                 WHERE c.id_etudiant = %s AND p.statut_validation IN ('publiee', 'validee')) s""", (id_etudiant,))

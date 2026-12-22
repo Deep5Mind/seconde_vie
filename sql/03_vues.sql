@@ -31,8 +31,8 @@ SELECT p.id_production,
                FROM citation
               GROUP BY id_production_citee) c ON c.id_production_citee = p.id_production;
 
--- Catalogue des personnes connectées : productions validées, publiques ou
--- internes, avec leur contexte complet. Les productions restreintes n'y sont pas.
+-- Catalogue des personnes connectées : productions vérifiées ou publiées
+-- sans vérification, publiques ou internes, avec leur contexte complet. Les productions restreintes n'y sont pas.
 CREATE VIEW v_catalogue_interne AS
 SELECT p.id_production,
        p.code_production,
@@ -43,6 +43,7 @@ SELECT p.id_production,
        p.langue,
        p.licence,
        p.niveau_acces,
+       p.statut_validation,
        t.id_type,
        t.libelle_type,
        d.id_domaine,
@@ -65,7 +66,7 @@ SELECT p.id_production,
   JOIN pays pa                    ON pa.id_pays = e.id_pays
   LEFT JOIN v_version_courante vc ON vc.id_production = p.id_production
   JOIN v_visibilite_production vis ON vis.id_production = p.id_production
- WHERE p.statut_validation = 'validee'
+ WHERE p.statut_validation IN ('publiee', 'validee')
    AND p.niveau_acces <> 'restreint';
 
 -- Catalogue public : ce que voit un visiteur sans compte.

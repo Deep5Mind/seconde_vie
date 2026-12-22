@@ -5,7 +5,7 @@
   <section class="page-tete">
     <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › <a href="{{ url_for('compte.connexion') }}">Connexion</a> › Inscription</nav>
     <h1 class="page-titre">Créer un compte <span class="serif">étudiant</span></h1>
-    <p class="chapeau mb-0">Le compte ouvre un portfolio public avec vos travaux validés. Votre adresse ne s'affiche pas sur le site.</p>
+    <p class="chapeau mb-0">Le compte ouvre un portfolio public avec vos travaux, que vous pouvez partager par un simple lien. Votre adresse ne s'affiche pas sur le site.</p>
   </section>
   <form method="post" class="cadre etape-form" style="max-width: 860px">
     <input type="hidden" name="jeton" value="{{ jeton() }}">
@@ -20,9 +20,10 @@
       <div class="col-md-6"><label class="form-label" for="id_filiere">Formation *</label>
         <select class="form-select" id="id_filiere" name="id_filiere" required>
           <option value="">Choisir</option>
-          {% for sigle, groupe in filieres | groupby('sigle') %}<optgroup label="{{ sigle }}">
+          {% for sigle, groupe in filieres | groupby('ecole') %}<optgroup label="{{ sigle }}">
             {% for f in groupe %}<option value="{{ f.id_filiere }}" {{ 'selected' if s.id_filiere == f.id_filiere|string }}>{{ f.nom_filiere }}</option>{% endfor %}
           </optgroup>{% endfor %}
+          <option value="autre" {{ 'selected' if s.id_filiere == 'autre' }}>Mon école ou ma formation n'est pas dans la liste</option>
         </select></div>
       <div class="col-md-3"><label class="form-label" for="id_niveau">Niveau *</label>
         <select class="form-select" id="id_niveau" name="id_niveau" required>
@@ -31,6 +32,29 @@
         </select></div>
       <div class="col-md-3"><label class="form-label" for="annee_entree">Année d'entrée *</label>
         <input class="form-control" type="number" id="annee_entree" name="annee_entree" required min="1990" max="{{ annee }}" value="{{ s.annee_entree or annee }}"></div>
+      <fieldset class="col-12" id="nouvelle-ecole" {{ 'hidden disabled' if s.id_filiere != 'autre' }}>
+        <legend class="form-label">Votre école et votre formation</legend>
+        <div class="row g-3 cadre-doux p-3 m-0">
+          <div class="col-md-8"><label class="form-label" for="ecole">Nom complet de l'école *</label>
+            <input class="form-control" id="ecole" name="ecole" required maxlength="150" value="{{ s.ecole }}"></div>
+          <div class="col-md-4"><label class="form-label" for="sigle">Sigle *</label>
+            <input class="form-control" id="sigle" name="sigle" required maxlength="20" placeholder="ENSAE" value="{{ s.sigle }}"></div>
+          <div class="col-md-4"><label class="form-label" for="type_ecole">Type *</label>
+            <select class="form-select" id="type_ecole" name="type_ecole" required><option value="">Choisir</option>
+              {% for k, v in types_ecole.items() %}<option value="{{ k }}" {{ 'selected' if s.type_ecole == k }}>{{ v }}</option>{% endfor %}</select></div>
+          <div class="col-md-4"><label class="form-label" for="ville">Ville *</label>
+            <input class="form-control" id="ville" name="ville" required maxlength="80" value="{{ s.ville }}"></div>
+          <div class="col-md-4"><label class="form-label" for="id_pays">Pays *</label>
+            <select class="form-select" id="id_pays" name="id_pays" required><option value="">Choisir</option>
+              {% for x in pays %}<option value="{{ x.id_pays }}" {{ 'selected' if s.id_pays == x.id_pays|string }}>{{ x.nom_pays }}</option>{% endfor %}</select></div>
+          <div class="col-md-8"><label class="form-label" for="formation">Nom de la formation *</label>
+            <input class="form-control" id="formation" name="formation" required maxlength="150" value="{{ s.formation }}"></div>
+          <div class="col-md-4"><label class="form-label" for="diplome">Diplôme *</label>
+            <select class="form-select" id="diplome" name="diplome" required><option value="">Choisir</option>
+              {% for k, v in diplomes.items() %}<option value="{{ k }}" {{ 'selected' if s.diplome == k }}>{{ v }}</option>{% endfor %}</select></div>
+          <div class="col-12 aide mt-2">Une école déjà connue est reconnue par son nom ou son sigle. Sinon, elle est ajoutée pour tout le monde.</div>
+        </div>
+      </fieldset>
       <div class="col-md-6"><label class="form-label" for="mot_de_passe">Mot de passe *</label>
         <input class="form-control" type="password" id="mot_de_passe" name="mot_de_passe" required minlength="8" autocomplete="new-password">
         <div class="aide">Au moins 8 caractères. La base n'en garde qu'une empreinte.</div></div>
@@ -40,4 +64,14 @@
     <button class="btn btn-encre mt-4" type="submit">Créer mon compte <span class="fleche">→</span></button>
   </form>
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Les champs de l'école ne servent que si elle n'est pas dans la liste.
+  (function () {
+    var liste = document.getElementById('id_filiere'), zone = document.getElementById('nouvelle-ecole');
+    function ajuster() { zone.hidden = zone.disabled = liste.value !== 'autre'; }
+    liste.addEventListener('change', ajuster); ajuster();
+  })();
+</script>
 {% endblock %}

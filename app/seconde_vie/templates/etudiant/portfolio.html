@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block titre %}{{ e.prenom }} {{ e.nom }}{% endblock %}
 {% block contenu %}
+{% set lien_portfolio = url_for('etudiants.portfolio', id_etudiant=e.id_etudiant, _external=True) %}
 <div class="container">
   <section class="page-tete pb-3">
     <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('etudiants.liste') }}">Étudiants</a> › Portfolio</nav>
@@ -15,6 +16,7 @@
       {% if e.biographie %}<p class="serif mt-2 mb-0" style="font-size:1.2rem; line-height:1.3">{{ e.biographie }}</p>{% endif %}
     </div>
     <div class="d-flex gap-2 flex-wrap">
+      {% include "partials/copier_portfolio.html" %}
       {% for l in liens %}
         <a class="lien-pilule" href="{{ l.url }}" target="_blank" rel="noopener"><i class="bi {{ {'github':'bi-github','linkedin':'bi-linkedin','kaggle':'bi-bar-chart','site_personnel':'bi-globe','gitlab':'bi-git','orcid':'bi-person-badge','google_scholar':'bi-mortarboard'}.get(l.type_lien, 'bi-link') }}" aria-hidden="true"></i> {{ TYPES_LIEN[l.type_lien] }}</a>
       {% endfor %}
@@ -22,7 +24,7 @@
   </section>
 
   <div class="tuiles tuiles-5 mb-4">
-    {% for valeur, legende in [(synthese.productions_validees, 'productions validées'), (synthese.consultations, 'consultations'), (synthese.telechargements, 'téléchargements'), (synthese.citations, 'citations'), (synthese.indice_h, 'indice h')] %}
+    {% for valeur, legende in [(synthese.productions_en_ligne, 'productions en ligne'), (synthese.consultations, 'consultations'), (synthese.telechargements, 'téléchargements'), (synthese.citations, 'citations'), (synthese.indice_h, 'indice h')] %}
     <div class="{{ 'accent' if loop.last }}"><strong>{{ valeur }}</strong><span>{{ legende }}</span></div>
     {% endfor %}
   </div>
@@ -61,3 +63,4 @@
   </div>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/copier.js') }}"></script>{% endblock %}

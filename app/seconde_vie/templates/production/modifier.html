@@ -5,7 +5,7 @@
   <section class="page-tete">
     <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('compte.espace') }}">Mon espace</a> › <a href="{{ url_for('catalogue.detail', id_production=p.id_production) }}">{{ p.code_production }}</a> › Modifier</nav>
     <h1 class="page-titre">Modifier la <span class="serif">production</span></h1>
-    <p class="chapeau mb-0">{% if figee %}Cette production est validée : son titre et son résumé ne changent plus (RG-29). Vous pouvez changer son niveau d'accès ou déposer une nouvelle version.{% else %}Après l'enregistrement, la production repart vers l'encadreur au statut « soumise ».{% endif %}</p>
+    <p class="chapeau mb-0">{% if figee %}Cette production est vérifiée, donc son titre et son résumé ne changent plus (RG-29). Vous pouvez changer son niveau d'accès ou déposer une nouvelle version.{% else %}{% if choix_libre %}Vous pouvez corriger le texte et choisir comment le travail est publié.{% else %}Après l'enregistrement, la production repart vers l'encadreur, qui la relit.{% endif %}{% endif %}</p>
   </section>
   <form method="post" class="cadre etape-form" style="max-width: 860px">
     <input type="hidden" name="jeton" value="{{ jeton() }}">
@@ -20,6 +20,14 @@
         <label class="form-check-label" for="acces-{{ k }}"><strong>{{ v }}</strong> : {{ AIDE_ACCES[k] }}</label></div>
       {% endfor %}
     </fieldset>
+    {% if choix_libre %}
+    <fieldset class="mb-3">
+      <legend class="form-label">Publication</legend>
+      {% set publication = request.form.publication or ('directe' if p.statut_validation == 'publiee' else 'verification') %}
+      {% include "partials/publication.html" %}
+      {% if p.statut_validation == 'publiee' %}<div class="aide">Si vous demandez une vérification, le travail quitte le catalogue jusqu'à l'accord de l'encadreur.</div>{% endif %}
+    </fieldset>
+    {% endif %}
     <button class="btn btn-encre" type="submit">Enregistrer <span class="fleche">→</span></button>
   </form>
 </div>

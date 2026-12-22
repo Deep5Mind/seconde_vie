@@ -31,14 +31,14 @@ def create_app(config=Config):
     app.before_request(acces.charger_compte)
     app.before_request(acces.verifier_jeton)
 
-    from .routes import catalogue, compte, depot, etudiants, tableau_bord
-    for module in (catalogue, compte, depot, etudiants, tableau_bord):
+    from .routes import administration, catalogue, compte, depot, etudiants, tableau_bord
+    for module in (administration, catalogue, compte, depot, etudiants, tableau_bord):
         app.register_blueprint(module.bp)
 
     # Libellés et filtres disponibles dans tous les gabarits
     app.jinja_env.filters["date_fr"] = libelles.date_fr
     app.jinja_env.globals.update(
-        STATUTS=libelles.STATUTS, COULEUR_STATUT=libelles.COULEUR_STATUT,
+        STATUTS=libelles.STATUTS, VISIBLES=libelles.VISIBLES, COULEUR_STATUT=libelles.COULEUR_STATUT,
         ROLES_AUTEUR=libelles.ROLES_AUTEUR, ROLES_ENCADRANT=libelles.ROLES_ENCADRANT,
         TYPES_RESSOURCE=libelles.TYPES_RESSOURCE, LANGUES=libelles.LANGUES,
         TYPES_LIEN=libelles.TYPES_LIEN, NIVEAUX_MAITRISE=libelles.NIVEAUX_MAITRISE,

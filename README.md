@@ -18,8 +18,10 @@ seconde_vie/
 │   ├── 03_vues.sql           les 4 vues (version courante, visibilité, catalogues interne et public)
 │   ├── 04_donnees.sql        jeu d'essai (17 productions, 24 versions et leurs PDF, 33 comptes sans mot de passe)
 │   ├── 05_requetes.sql       40 requêtes métier : recherche, fiche, portfolio, classements, statistiques, mises à jour
-│   ├── 06_tests.sql          20 tests des contraintes d'intégrité (tout est annulé à la fin)
-│   └── 07_securite.sql       rôles et droits (GRANT, REVOKE), en local, non exécuté par défaut
+│   ├── 06_tests.sql          21 tests des contraintes d'intégrité (tout est annulé à la fin)
+│   ├── 07_securite.sql       rôles et droits (GRANT, REVOKE), en local, non exécuté par défaut
+│   ├── 08_mise_a_jour_publication.sql   mise à jour d'une base déjà installée, sans perte de données
+│   └── 09_creer_administrateur.sql      transforme un compte étudiant en compte administrateur
 ├── modelisation/
 │   ├── mcd_seconde_vie_vue_ensemble.png / .svg   MCD MERISE, vue d'ensemble
 │   ├── mcd_vue_a_ … mcd_vue_e_ (.png / .svg)       MCD détaillé par thème
@@ -50,7 +52,7 @@ mysql -u <utilisateur> -p --default-character-set=utf8mb4 --table seconde_vie -e
 mysql -u <utilisateur> -p --default-character-set=utf8mb4 --force --table seconde_vie -e "SOURCE 06_tests.sql"
 ```
 
-La première commande crée toute la base et s'arrête à la première erreur. `00_executer_tout.sql` supprime puis recrée la base `seconde_vie` : le relancer remet toujours la base dans son état de départ. Les tests T01 à T18 de `06_tests.sql` doivent tous échouer (c'est le but), T19 échoue puis réussit, T20 réussit ; l'option `--force` permet au script d'aller jusqu'au bout.
+La première commande crée toute la base et s'arrête à la première erreur. `00_executer_tout.sql` supprime puis recrée la base `seconde_vie` : le relancer remet toujours la base dans son état de départ. Les tests T01 à T18 de `06_tests.sql` doivent tous échouer (c'est le but), T19 échoue puis réussit, T20 réussit, T21 échoue ; l'option `--force` permet au script d'aller jusqu'au bout.
 
 ## 2. Lancer l'application en local
 
@@ -66,7 +68,9 @@ python run.py
 
 Avant la troisième commande, renseigner dans `.env` l'utilisateur et le mot de passe MariaDB, ainsi qu'une clé `SECRET_KEY` aléatoire. `mdp-demo` demande un mot de passe et l'attribue aux comptes du jeu d'essai ; il n'est écrit nulle part, et la commande est à relancer chaque fois que la base est recréée. Le fichier `.env` reste sur la machine : il est exclu du dépôt par `.gitignore` et ne doit jamais être partagé. L'application répond sur http://127.0.0.1:5000.
 
-Écrans disponibles : catalogue et recherche (`/`), fiche d'une production avec l'historique de ses versions, dépôt (`/deposer`), nouvelle version, modification, liste des étudiants et portfolio, tableau de bord (`/tableau-de-bord`), connexion et inscription, espace personnel (`/mon-espace`) où l'étudiant lit ses messages et où l'encadreur valide.
+Écrans disponibles : catalogue et recherche (`/`), fiche d'une production avec l'historique de ses versions, dépôt (`/deposer`), nouvelle version, modification, liste des étudiants et portfolio, tableau de bord (`/tableau-de-bord`), connexion et inscription, espace personnel (`/mon-espace`) où l'étudiant lit ses messages, où l'encadreur vérifie les travaux confiés et où l'administrateur ajoute des encadreurs et leur confie les travaux.
+
+Un auteur choisit de publier tout de suite (mention « Non vérifiée ») ou de faire vérifier son travail (mention « Vérifiée » après l'accord d'un encadreur). Pour créer un administrateur, s'inscrire sur le site puis exécuter `sql/09_creer_administrateur.sql` avec l'adresse de ce compte.
 
 ## 3. Mettre en ligne
 

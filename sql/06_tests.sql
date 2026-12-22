@@ -8,7 +8,7 @@
 --      mysql -u <utilisateur> -p --force --table seconde_vie -e "SOURCE 06_tests.sql"
 --  Chaque test T01 à T18 tente une opération interdite et DOIT échouer
 --  avec le message indiqué. Les tests T19 et T20 vérifient au contraire
---  que des opérations autorisées passent. Tout est annulé par le ROLLBACK final.
+--  que des opérations autorisées passent, et T21 qu'une publication est refusée. Tout est annulé par le ROLLBACK final.
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -34,7 +34,7 @@ INSERT INTO version_production (id_production, numero_version, chemin_pdf, note_
 VALUES (1, 'v1.1', 'depots/test.pdf', 'Test', 0, 1);
 
 -- T04 RG-13 (déclencheur) : création directe d'une production validée.
--- Attendu : ERROR 1644, « RG-13 : une nouvelle production doit etre au statut brouillon ou soumise ».
+-- Attendu : ERROR 1644, « RG-13 : une nouvelle production doit etre au statut brouillon, soumise ou publiee ».
 SELECT 'T04 production creee deja validee' AS test;
 INSERT INTO production (code_production, titre, resume, date_publication, statut_validation, id_type, id_domaine, id_etablissement)
 VALUES ('SV-2026-0099', 'Test', 'Test', '2026-12-01', 'validee', 1, 2, 1);
@@ -131,6 +131,11 @@ DELETE FROM production WHERE id_production = 14;
 SELECT (SELECT COUNT(*) FROM production WHERE id_production = 14)          AS production_restante,
        (SELECT COUNT(*) FROM production_mot_cle WHERE id_production = 14)  AS mots_cles_restants,
        (SELECT COUNT(*) FROM collaboration WHERE id_production = 14)       AS auteurs_restants;
+
+-- T21 RG-30 (déclencheur) : mise en ligne sans vérification d'une production déjà
+-- confiée à un encadreur. Attendu : ERROR 1644, « RG-30 : cette production est confiee... ».
+SELECT 'T21 publication d''une production confiee a un encadreur' AS test;
+UPDATE production SET statut_validation = 'publiee' WHERE id_production = 13;
 
 ROLLBACK;
 SELECT 'Fin des tests : la base est revenue a son etat initial' AS bilan;

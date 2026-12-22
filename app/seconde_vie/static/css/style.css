@@ -421,6 +421,7 @@ a { text-underline-offset: .18em; }
 }
 .statut::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--encre); }
 .statut-validee { background: var(--citron); }
+.statut-publiee { background: #fff; border-style: dashed; }
 .statut-soumise { background: var(--ciel-pale); }
 .statut-en_revision { background: var(--ambre); }
 .statut-rejetee { background: var(--corail); }
@@ -590,3 +591,20 @@ a { text-underline-offset: .18em; }
 .message { padding: .85rem 0; border-top: 1px solid rgba(0, 0, 0, .14); }
 .message:first-of-type { border-top: 0; }
 .message-nouveau { padding-left: .85rem; border-left: 3px solid #1D4F91; }
+
+/* --------------------------------------------------------------------------
+   Recherche à choix multiples (coauteurs, pays) et choix de publication
+   -------------------------------------------------------------------------- */
+.choix { position: relative; }
+.choix-valeurs { display: flex; flex-wrap: wrap; gap: .35rem; }
+.choix-valeurs:not(:empty) { margin-bottom: .45rem; }
+.choix-valeur { display: inline-flex; align-items: center; gap: .3rem; background: var(--ciel-pale); border: 1px solid var(--ciel-fonce); border-radius: 999px; padding: .1rem .35rem .1rem .7rem; font-size: .84rem; }
+.choix-valeur button { border: 0; background: none; line-height: 1; padding: .2rem .3rem; color: var(--encre); }
+.choix-liste { position: absolute; z-index: 20; left: 0; right: 0; margin: .2rem 0 0; padding: .3rem; list-style: none; background: #fff; border: 1px solid var(--encre); border-radius: 10px; box-shadow: 3px 3px 0 var(--ciel); }
+.choix-liste button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: .4rem .6rem; border-radius: 6px; font-size: .92rem; }
+.choix-liste button:hover, .choix-liste button:focus { background: var(--ciel-pale); }
+.choix-vide { padding: .4rem .6rem; font-size: .88rem; color: var(--encre-3); }
+.option { display: flex; gap: .6rem; border: 1px solid var(--trait-doux); border-radius: 10px; padding: .65rem .8rem; margin-bottom: .5rem; background: #fff; cursor: pointer; }
+.option:has(input:checked) { border-color: var(--bleu); background: var(--ciel-pale); }
+.option strong, .option small { display: block; }
+.option small { color: var(--encre-3); line-height: 1.35; margin-top: .1rem; }

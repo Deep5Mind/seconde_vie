@@ -9,7 +9,7 @@
       <span>{{ p.code_production }}</span>
     </nav>
 
-    {% if p.statut_validation != 'validee' %}
+    {% if p.statut_validation not in VISIBLES %}
     <div class="alert alert-{{ COULEUR_STATUT[p.statut_validation] }} py-2">
       Statut : <strong>{{ STATUTS[p.statut_validation] }}</strong>.
       Seuls ses auteurs, ses encadreurs et l'administrateur la voient ; ses consultations ne sont pas comptées.
@@ -32,7 +32,7 @@
         <span class="initiales c{{ loop.index0 % 6 }}" aria-hidden="true">{{ a.prenom[0] }}{{ a.nom[0] }}</span>
         <div>
           <a href="{{ url_for('etudiants.portfolio', id_etudiant=a.id_etudiant) }}">{{ a.prenom }} {{ a.nom }}</a>
-          <small>{{ ROLES_AUTEUR[a.role_auteur] }}, {{ a.sigle_filiere }}, {{ a.sigle_etablissement }}</small>
+          <small>{{ ROLES_AUTEUR[a.role_auteur] }}, {{ a.sigle_filiere ~ ', ' if a.sigle_filiere }}{{ a.sigle_etablissement }}</small>
         </div>
       </div>
       {% endfor %}
@@ -143,15 +143,24 @@
         </div>
       </section>
 
-      {% if p.statut_validation == 'validee' and not est_auteur %}{% include "partials/message.html" %}{% endif %}
+      {% if p.statut_validation in VISIBLES and not est_auteur %}{% include "partials/message.html" %}{% endif %}
 
       <section class="cadre bloc">
-        <h2 class="cadre-titre">Encadrement et validation</h2>
+        <h2 class="cadre-titre">Vérification</h2>
         {% for e in encadrants %}
           <div class="small mb-1">{{ e.titre }} {{ e.prenom }} {{ e.nom }} · {{ ROLES_ENCADRANT[e.role_encadrant] | lower }} <span class="discret">({{ e.rattachement }})</span></div>
-        {% else %}<div class="small discret">Projet personnel, sans encadreur.</div>{% endfor %}
+        {% else %}<div class="small discret">{{ 'Publié par ses auteurs, sans vérification par un encadreur.' if p.statut_validation == 'publiee' else 'Aucun encadreur pour le moment.' }}</div>{% endfor %}
         {% if p.statut_validation in ('validee', 'rejetee') %}
           <hr class="my-2"><div class="small">{{ STATUTS[p.statut_validation] }} par {{ p.validateur }} le {{ p.date_validation | date_fr }}.</div>
+        {% endif %}
+        {% if p.statut_validation == 'publiee' and g.compte and g.compte.est_admin %}
+        <hr class="my-2">
+        <form method="post" action="{{ url_for('compte.decision', id_production=p.id_production) }}">
+          <input type="hidden" name="jeton" value="{{ jeton() }}"><input type="hidden" name="decision" value="rejetee">
+          <label class="form-label small mb-1" for="motif">Retirer ce travail du site (administrateur)</label>
+          <input class="form-control form-control-sm mb-2" id="motif" name="commentaire" required maxlength="500" placeholder="Raison du retrait">
+          <button class="btn btn-sm btn-trait" type="submit">Retirer</button>
+        </form>
         {% endif %}
       </section>
 

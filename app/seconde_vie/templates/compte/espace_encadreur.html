@@ -8,33 +8,89 @@
     <p class="chapeau mb-0">{{ g.compte.prenom }} {{ g.compte.nom }}, encadreur{{ ' et administrateur' if g.compte.est_admin }}.</p>
   </section>
 
+  {% if g.compte.est_admin %}
+  <section class="cadre bloc" id="confier">
+    <h2 class="cadre-titre mb-1"><span class="souligne">Travaux à confier ({{ a_confier | length }})</span></h2>
+    <p class="small discret">Les auteurs ont demandé une vérification. Choisissez l'encadreur qui relit chaque travail.</p>
+    {% for a in a_confier %}
+    <form method="post" action="{{ url_for('administration.confier', id_production=a.id_production) }}" class="decision">
+      <input type="hidden" name="jeton" value="{{ jeton() }}">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-6"><a href="{{ url_for('catalogue.detail', id_production=a.id_production) }}" class="fw-semibold text-reset">{{ a.titre }}</a>
+          <div class="small discret">{{ a.libelle_type }} · {{ a.nom_domaine }} · déposé le {{ a.date_creation | date_fr }}</div>
+          <div class="small">{% if a.confie_a %}Confié à {{ a.confie_a }}{% else %}<strong>Pas encore confié</strong>{% endif %}</div></div>
+        <div class="col-md-4"><label class="form-label small mb-1" for="enc-{{ a.id_production }}">Encadreur</label>
+          <select class="form-select form-select-sm" id="enc-{{ a.id_production }}" name="id_encadreur" required><option value="">Choisir</option>
+            {% for e in encadreurs %}<option value="{{ e.id_encadreur }}">{{ e.titre }} {{ e.prenom }} {{ e.nom }}{{ ' (compte pas encore activé)' if not e.est_actif }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><button class="btn btn-encre btn-sm w-100" type="submit">Envoyer</button></div>
+      </div>
+    </form>
+    {% else %}<p class="small mb-0">Aucun travail n'attend de vérification.</p>{% endfor %}
+  </section>
+
+  <section class="cadre bloc" id="encadreurs">
+    <h2 class="cadre-titre"><span class="souligne">Encadreurs ({{ encadreurs | length }})</span></h2>
+    {% if activation %}
+    <div class="alert alert-success">
+      <p class="mb-2">Envoyez ce lien à <strong>{{ activation.nom }}</strong> pour choisir son mot de passe. Il sert une seule fois, pendant sept jours, et ne sera plus affiché.</p>
+      <p class="code text-break mb-2">{{ activation.lien }}</p>
+      <button class="btn btn-sm btn-encre" type="button" data-copier="{{ activation.lien }}"><span>Copier le lien</span></button>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('administration.ajouter_encadreur') }}" class="row g-2 align-items-end mb-3">
+      <input type="hidden" name="jeton" value="{{ jeton() }}">
+      <div class="col-md-2"><label class="form-label small mb-1" for="e-titre">Titre</label>
+        <select class="form-select form-select-sm" id="e-titre" name="titre">{% for x in titres %}<option>{{ x }}</option>{% endfor %}</select></div>
+      <div class="col-md-5"><label class="form-label small mb-1" for="e-prenom">Prénom</label><input class="form-control form-control-sm" id="e-prenom" name="prenom" required maxlength="80"></div>
+      <div class="col-md-5"><label class="form-label small mb-1" for="e-nom">Nom</label><input class="form-control form-control-sm" id="e-nom" name="nom" required maxlength="80"></div>
+      <div class="col-md-4"><label class="form-label small mb-1" for="e-email">Adresse électronique</label><input class="form-control form-control-sm" type="email" id="e-email" name="email" required maxlength="150"></div>
+      <div class="col-md-3"><label class="form-label small mb-1" for="e-fonction">Fonction</label><input class="form-control form-control-sm" id="e-fonction" name="fonction" required maxlength="100" placeholder="Statisticien"></div>
+      <div class="col-md-3"><label class="form-label small mb-1" for="e-organisme">École ou organisme</label><input class="form-control form-control-sm" id="e-organisme" name="organisme" required maxlength="150" placeholder="ANSD"></div>
+      <div class="col-md-2"><button class="btn btn-encre btn-sm w-100" type="submit">Ajouter</button></div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-sv align-middle mb-0">
+        <thead><tr><th>Encadreur</th><th>Fonction</th><th class="text-end">En attente</th><th>Compte</th><th></th></tr></thead>
+        <tbody>
+        {% for e in encadreurs %}
+          <tr><td>{{ e.titre }} {{ e.prenom }} {{ e.nom }}<div class="small discret">{{ e.rattachement }}</div></td>
+            <td class="small">{{ e.fonction }}</td><td class="text-end nombre">{{ e.en_attente }}</td>
+            <td class="small">{{ 'Administrateur' if e.est_admin else ('Activé' if e.est_actif else 'Pas encore activé') }}</td>
+            <td class="text-end">{% if not e.est_admin %}<form method="post" action="{{ url_for('administration.nouveau_lien', id_encadreur=e.id_encadreur) }}"><input type="hidden" name="jeton" value="{{ jeton() }}"><button class="btn btn-sm btn-trait text-nowrap" type="submit">{{ 'Mot de passe oublié' if e.est_actif else 'Créer le lien' }}</button></form>{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
   <section class="cadre bloc" id="validation">
-    <h2 class="cadre-titre mb-1"><span class="souligne">Productions à valider ({{ attente | length }})</span></h2>
-    <p class="small discret">Vous décidez pour les productions que vous encadrez{{ ', et pour les projets personnels sans encadreur' if g.compte.est_admin }}. La base vérifie ce droit une seconde fois (RG-14).</p>
+    <h2 class="cadre-titre mb-1"><span class="souligne">Productions à vérifier ({{ attente | length }})</span></h2>
+    <p class="small discret">Vous donnez votre avis sur les travaux qui vous sont confiés{{ ', et sur ceux qui ne sont encore confiés à personne' if g.compte.est_admin }}. La base vérifie ce droit une seconde fois (RG-14).</p>
     {% for a in attente %}
     <form method="post" action="{{ url_for('compte.decision', id_production=a.id_production) }}" class="decision">
       <input type="hidden" name="jeton" value="{{ jeton() }}">
       <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
         <div><a href="{{ url_for('catalogue.detail', id_production=a.id_production) }}" class="fw-semibold text-reset">{{ a.titre }}</a>
-          <div class="small discret"><span class="code">{{ a.code_production }}</span> · {{ a.libelle_type }} · {{ a.sigle_etablissement }} · déposée le {{ a.date_creation | date_fr }} · {{ (ROLES_ENCADRANT[a.role_encadrant] | lower) if a.role_encadrant else 'projet personnel' }}</div></div>
+          <div class="small discret"><span class="code">{{ a.code_production }}</span> · {{ a.libelle_type }} · {{ a.sigle_etablissement }} · déposée le {{ a.date_creation | date_fr }} · {{ (ROLES_ENCADRANT[a.role_encadrant] | lower) if a.role_encadrant else 'pas encore confiée' }}</div></div>
         <span class="statut statut-{{ a.statut_validation }} align-self-start">{{ STATUTS[a.statut_validation] }}</span>
       </div>
       <div class="row g-2 align-items-end">
         <div class="col-md-3">
           <label class="form-label small mb-1" for="decision-{{ a.id_production }}">Décision</label>
           <select class="form-select form-select-sm" id="decision-{{ a.id_production }}" name="decision">
-            <option value="validee">Valider</option><option value="en_revision">Demander une révision</option><option value="rejetee">Rejeter</option>
+            <option value="validee">Valider</option><option value="en_revision">Demander des corrections</option><option value="rejetee">Refuser</option>
           </select>
         </div>
-        <div class="col-md-7"><label class="form-label small mb-1" for="commentaire-{{ a.id_production }}">Commentaire (obligatoire pour un rejet)</label><input class="form-control form-control-sm" id="commentaire-{{ a.id_production }}" name="commentaire" maxlength="500"></div>
+        <div class="col-md-7"><label class="form-label small mb-1" for="commentaire-{{ a.id_production }}">Commentaire (obligatoire pour un refus)</label><input class="form-control form-control-sm" id="commentaire-{{ a.id_production }}" name="commentaire" maxlength="500"></div>
         <div class="col-md-2"><button class="btn btn-encre btn-sm w-100" type="submit">Enregistrer</button></div>
       </div>
     </form>
-    {% else %}<p class="small mb-0">Aucune production n'attend votre décision.</p>{% endfor %}
+    {% else %}<p class="small mb-0">Aucune production n'attend votre avis.</p>{% endfor %}
   </section>
 
   <section class="cadre px-3 pt-3 pb-2">
-    <h2 class="cadre-titre"><span class="souligne">Productions encadrées ({{ encadrees | length }})</span></h2>
+    <h2 class="cadre-titre"><span class="souligne">Productions qui m'ont été confiées ({{ encadrees | length }})</span></h2>
     <div class="table-responsive">
       <table class="table table-sv align-middle">
         <thead><tr><th>Production</th><th>Rôle</th><th>Statut</th><th>Accès</th></tr></thead>
@@ -44,10 +100,11 @@
             <td class="small">{{ ROLES_ENCADRANT[p.role_encadrant] }}</td>
             <td><span class="statut statut-{{ p.statut_validation }}">{{ STATUTS[p.statut_validation] }}</span></td>
             <td><span class="acces acces-{{ p.niveau_acces }}">{{ NIVEAUX_ACCES[p.niveau_acces] }}</span></td></tr>
-        {% else %}<tr><td colspan="4" class="discret small">Aucune production encadrée.</td></tr>{% endfor %}
+        {% else %}<tr><td colspan="4" class="discret small">Aucune production confiée.</td></tr>{% endfor %}
         </tbody>
       </table>
     </div>
   </section>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/copier.js') }}"></script>{% endblock %}

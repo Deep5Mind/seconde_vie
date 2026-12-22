@@ -59,6 +59,10 @@ GRANT INSERT ON seconde_vie.fichier_pdf             TO sv_application;
 GRANT INSERT ON seconde_vie.etudiant                TO sv_application;
 GRANT INSERT ON seconde_vie.compte                  TO sv_application;
 GRANT INSERT ON seconde_vie.message                 TO sv_application;
+GRANT INSERT ON seconde_vie.encadreur               TO sv_application;
+GRANT INSERT ON seconde_vie.etablissement           TO sv_application;
+GRANT INSERT ON seconde_vie.departement             TO sv_application;
+GRANT INSERT ON seconde_vie.filiere                 TO sv_application;
 -- Droits de mise à jour au niveau des colonnes : décision de validation,
 -- notice modifiée par l'auteur, version courante, mot de passe et message lu.
 GRANT UPDATE (statut_validation, date_validation, commentaire_validation, id_validateur,
@@ -67,6 +71,8 @@ GRANT UPDATE (statut_validation, date_validation, commentaire_validation, id_val
 GRANT UPDATE (est_courante) ON seconde_vie.version_production TO sv_application;
 GRANT UPDATE (empreinte_mdp) ON seconde_vie.compte TO sv_application;
 GRANT UPDATE (est_lu) ON seconde_vie.message TO sv_application;
+-- Un travail à vérifier peut être confié à un autre encadreur.
+GRANT UPDATE (id_encadreur) ON seconde_vie.encadrement TO sv_application;
 
 -- Administrateur : tous les droits sur la seule base seconde_vie.
 GRANT ALL PRIVILEGES ON seconde_vie.* TO sv_admin;

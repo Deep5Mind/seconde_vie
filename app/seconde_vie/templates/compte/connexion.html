@@ -5,7 +5,7 @@
   <section class="page-tete">
     <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › Connexion</nav>
     <h1 class="page-titre">Se <span class="serif">connecter</span></h1>
-    <p class="chapeau mb-0">Le compte sert à déposer un travail, à le valider et à lire les productions internes. Le catalogue public se consulte sans compte.</p>
+    <p class="chapeau mb-0">Le compte sert à déposer un travail, à suivre sa vérification et à lire les productions internes. Le catalogue public se consulte sans compte.</p>
   </section>
   <div class="row g-4">
     <div class="col-lg-5">
@@ -26,7 +26,7 @@
     <div class="col-lg-7">
       <section class="cadre bloc">
         <h2 class="cadre-titre"><span class="souligne">Pas encore de compte</span></h2>
-        <p class="mb-3">Un étudiant crée son compte lui-même en deux minutes. Les encadreurs reçoivent le leur de l'administrateur, car ils ont le pouvoir de valider.</p>
+        <p class="mb-3">Un étudiant crée son compte lui-même en deux minutes. Les encadreurs sont ajoutés par l'administrateur, qui leur envoie un lien pour choisir leur mot de passe.</p>
         <a class="btn btn-trait" href="{{ url_for('compte.inscription') }}">Créer un compte étudiant <span class="fleche">→</span></a>
       </section>
     </div>

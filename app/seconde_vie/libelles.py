@@ -6,16 +6,29 @@ l'interface les affiche avec ces libellés.
 
 STATUTS = {
     "brouillon": "Brouillon",
-    "soumise": "Soumise",
+    "soumise": "À vérifier",
     "en_revision": "En révision",
-    "validee": "Validée",
-    "rejetee": "Rejetée",
+    "publiee": "Non vérifiée",
+    "validee": "Vérifiée",
+    "rejetee": "Refusée",
 }
+
+# Statuts visibles dans le catalogue et les portfolios.
+VISIBLES = ("publiee", "validee")
+
+TYPES_ETABLISSEMENT = {"universite": "Université", "ecole": "École", "institut": "Institut",
+                       "centre_recherche": "Centre de recherche"}
+
+DIPLOMES = {"licence": "Licence", "master": "Master", "ingenieur": "Ingénieur", "doctorat": "Doctorat",
+            "autre": "Autre diplôme"}
+
+TITRES = ("Pr", "Dr", "M.", "Mme")
 
 COULEUR_STATUT = {
     "brouillon": "secondary",
     "soumise": "info",
     "en_revision": "warning",
+    "publiee": "secondary",
     "validee": "success",
     "rejetee": "danger",
 }

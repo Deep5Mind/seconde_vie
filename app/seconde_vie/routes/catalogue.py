@@ -10,7 +10,7 @@ from flask import (Blueprint, abort, current_app, flash, g, redirect, render_tem
 
 from ..acces import peut_modifier, peut_voir
 from ..fichiers import est_url, relire
-from ..libelles import CANAUX_PARTAGE
+from ..libelles import CANAUX_PARTAGE, VISIBLES
 from ..requetes import catalogue, productions, referentiels
 
 bp = Blueprint("catalogue", __name__)
@@ -20,12 +20,12 @@ FILTRES = ("q", "pays", "pays_etudie", "etablissement", "domaine", "type", "mot_
 
 def _notice_lisible(id_production):
     """Notice de la production, si la personne a le droit de la lire (RG-26).
-    Sinon : 404 tant qu'elle n'est pas validée, page « accès restreint » ensuite."""
+    Sinon : 404 tant qu'elle n'est pas en ligne, page « accès restreint » ensuite."""
     p = productions.notice(id_production)
     if p is None:
         abort(404)
     if not peut_voir(p):
-        if p["statut_validation"] != "validee":
+        if p["statut_validation"] not in VISIBLES:
             abort(404)
         abort(Response(render_template("production/acces_restreint.html", p=p,
                                        auteurs=productions.auteurs(id_production)), 403))
@@ -48,7 +48,7 @@ def accueil():
         filtres=filtres, resultats=resultats, total=total, page=page,
         nb_pages=max(1, math.ceil(total / par_page)),
         chiffres=catalogue.chiffres_cles(connecte=bool(g.compte)),
-        ref=dict(pays=referentiels.pays_etablissements(), tous_pays=referentiels.tous_les_pays(),
+        ref=dict(pays=referentiels.pays_etablissements(), pays_etudies=referentiels.pays_etudies(),
                  etablissements=referentiels.etablissements(), domaines=referentiels.domaines(),
                  types=referentiels.types_production(), mots=referentiels.mots_cles_utilises(),
                  annees=referentiels.annees_publication()),
@@ -60,8 +60,8 @@ def accueil():
 def detail(id_production):
     p = _notice_lisible(id_production)
     # Incrémentation automatique du compteur de vues : une consultation par
-    # session et par production, et seulement pour une production validée.
-    if p["statut_validation"] == "validee":
+    # session et par production, et seulement pour une production en ligne.
+    if p["statut_validation"] in VISIBLES:
         vues = session.get("vues", [])
         if id_production not in vues:
             _enregistrer(id_production, "consultation")
@@ -91,7 +91,7 @@ def telecharger(id_production, id_version):
     if not lien and contenu is None:
         flash("Le fichier de cette version n'est pas dans la base.", "warning")
         return redirect(url_for("catalogue.detail", id_production=id_production) + "#versions")
-    if p["statut_validation"] == "validee":
+    if p["statut_validation"] in VISIBLES:
         _enregistrer(id_production, "telechargement", id_version=id_version)
     if lien:
         return redirect(v["chemin_pdf"])
@@ -105,7 +105,7 @@ def partager(id_production):
     canal = request.form.get("canal", "")
     if canal not in CANAUX_PARTAGE:
         abort(400)
-    if p["statut_validation"] == "validee":
+    if p["statut_validation"] in VISIBLES:
         _enregistrer(id_production, "partage", canal=canal)
     lien = url_for("catalogue.detail", id_production=id_production, _external=True)
     texte = f"{p['titre']} ({p['code_production']}), sur Seconde Vie"
