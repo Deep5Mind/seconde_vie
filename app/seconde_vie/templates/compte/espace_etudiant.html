@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titre %}Mon espace{% endblock %}
+{% block contenu %}
+<div class="container">
+  <section class="page-tete d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › Mon espace</nav>
+      <h1 class="page-titre">Mon <span class="serif">espace</span></h1>
+      <p class="chapeau mb-0">{{ g.compte.prenom }} {{ g.compte.nom }}, étudiant auteur.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-trait" href="{{ url_for('etudiants.portfolio', id_etudiant=g.compte.id_etudiant) }}">Voir mon portfolio</a>
+      <a class="btn btn-encre" href="{{ url_for('depot.deposer') }}">Déposer un travail <span class="fleche">→</span></a>
+    </div>
+  </section>
+
+  <section class="cadre px-3 pt-3 pb-2 mb-4">
+    <h2 class="cadre-titre"><span class="souligne">Mes productions ({{ productions | length }})</span></h2>
+    <div class="table-responsive">
+      <table class="table table-sv align-middle">
+        <thead><tr><th>Production</th><th>Statut</th><th>Accès</th><th class="text-end">Vues</th><th></th></tr></thead>
+        <tbody>
+        {% for p in productions %}
+          <tr>
+            <td><a href="{{ url_for('catalogue.detail', id_production=p.id_production) }}">{{ p.titre }}</a>
+              <div class="small discret"><span class="code">{{ p.code_production }}</span> · {{ ROLES_AUTEUR[p.role_auteur] | lower }}{{ ' · ' ~ p.version_courante if p.version_courante }}</div>
+              {% if p.statut_validation in ('en_revision', 'rejetee') and p.commentaire_validation %}<div class="small mt-1">Avis de l'encadreur : {{ p.commentaire_validation }}</div>{% endif %}</td>
+            <td><span class="statut statut-{{ p.statut_validation }}">{{ STATUTS[p.statut_validation] }}</span></td>
+            <td><span class="acces acces-{{ p.niveau_acces }}">{{ NIVEAUX_ACCES[p.niveau_acces] }}</span></td>
+            <td class="text-end nombre">{{ p.nb_consultations }}</td>
+            <td class="text-end text-nowrap"><a class="btn btn-sm btn-trait" href="{{ url_for('depot.modifier', id_production=p.id_production) }}">Modifier</a>
+              <a class="btn btn-sm btn-trait" href="{{ url_for('depot.nouvelle_version', id_production=p.id_production) }}">+ Version</a></td>
+          </tr>
+        {% else %}<tr><td colspan="5" class="discret small">Aucune production pour l'instant.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cadre bloc" id="messages">
+    <h2 class="cadre-titre"><span class="souligne">Messages reçus ({{ messages | length }})</span></h2>
+    {% for m in messages %}
+    <article class="message{{ ' message-nouveau' if not m.est_lu }}">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div><strong>{{ m.expediteur }}</strong> <a class="small" href="mailto:{{ m.email }}">{{ m.email }}</a>{% if not m.est_lu %} <span class="marque-courante">nouveau</span>{% endif %}</div>
+        <span class="small discret">{{ m.date_envoi | date_fr }}</span>
+      </div>
+      <div class="small discret mb-1">à propos de <a href="{{ url_for('catalogue.detail', id_production=m.id_production) }}">{{ m.titre }}</a></div>
+      <p class="mb-0">{{ m.contenu }}</p>
+    </article>
+    {% else %}<p class="small discret mb-0">Aucun message. Les lecteurs de vos travaux validés peuvent vous écrire depuis la fiche.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -2,18 +2,17 @@
 --  SECONDE VIE : jeu de tests des contraintes d'intégrité
 -- ---------------------------------------------------------------------
 --  Équipe   : Groupe 6 (groupe6), ISE 2, ENSAE Dakar, 2026-2027
---  Fichier  : sql/tests_integrite.sql
+--  Fichier  : sql/06_tests.sql
 --  Lancement (l'option --force fait continuer le script après chaque
 --  erreur attendue) :
---      mysql -u <utilisateur> -p --force --table < sql/tests_integrite.sql
---  Chaque test T01 à T14 tente une opération interdite et DOIT échouer
---  avec le message indiqué. Le test T15 vérifie au contraire qu'une
---  opération autorisée passe. Tout est annulé par le ROLLBACK final.
+--      mysql -u <utilisateur> -p --force --table seconde_vie -e "SOURCE 06_tests.sql"
+--  Chaque test T01 à T18 tente une opération interdite et DOIT échouer
+--  avec le message indiqué. Les tests T19 et T20 vérifient au contraire
+--  que des opérations autorisées passent. Tout est annulé par le ROLLBACK final.
 -- =====================================================================
 
 SET NAMES utf8mb4;
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
-USE seconde_vie;
 START TRANSACTION;
 
 -- T01 Intégrité de clé (RG-09) : deux versions courantes pour une même
@@ -96,10 +95,38 @@ SELECT 'T14 encadreur sans rattachement' AS test;
 INSERT INTO encadreur (titre, nom, prenom, email, fonction)
 VALUES ('Dr', 'TEST', 'Test', 'test@exemple.edu.test', 'Enseignant');
 
--- T15 Opération autorisée : suppression d'un brouillon (production 14).
+-- T15 RG-25 : compte sans titulaire (ni étudiant, ni encadreur).
+-- Attendu : ERROR 4025, ck_compte_titulaire.
+SELECT 'T15 compte sans titulaire' AS test;
+INSERT INTO compte (est_admin) VALUES (0);
+
+-- T16 RG-26 : niveau d'accès inconnu. Attendu : ERROR 4025, ck_production_acces.
+SELECT 'T16 niveau d''acces inconnu' AS test;
+UPDATE production SET niveau_acces = 'secret' WHERE id_production = 1;
+
+-- T17 RG-27 : message sans expéditeur identifiable.
+-- Attendu : ERROR 4025, ck_message_expediteur.
+SELECT 'T17 message anonyme' AS test;
+INSERT INTO message (contenu, id_production) VALUES ('Bonjour', 1);
+
+-- T18 RG-29 (déclencheur) : titre modifié après validation.
+-- Attendu : ERROR 1644, « RG-29 : le titre et le resume... ».
+SELECT 'T18 titre modifie apres validation' AS test;
+UPDATE production SET titre = 'Un autre titre' WHERE id_production = 1;
+
+-- T19 Opération autorisée : un projet personnel, sans encadreur, est refusé
+-- à l'encadreur 2 (Attendu : ERROR 1644, RG-14) puis validé par
+-- l'administrateur, l'encadreur 1. Attendu : statut validee.
+SELECT 'T19 projet personnel valide par l''administrateur' AS test;
+UPDATE production SET statut_validation = 'validee', id_validateur = 2, date_validation = NOW() WHERE id_production = 14;
+UPDATE production SET statut_validation = 'validee', id_validateur = 1, date_validation = NOW() WHERE id_production = 14;
+SELECT id_production, statut_validation, id_validateur FROM production WHERE id_production = 14;
+UPDATE production SET statut_validation = 'brouillon', id_validateur = NULL, date_validation = NULL WHERE id_production = 14;
+
+-- T20 Opération autorisée : suppression d'un brouillon (production 14).
 -- Les lignes dépendantes (mots-clés, pays, collaboration) partent en
 -- cascade. Attendu : 1 ligne supprimée, puis effectifs à 0.
-SELECT 'T15 suppression d''un brouillon (autorisee)' AS test;
+SELECT 'T20 suppression d''un brouillon (autorisee)' AS test;
 DELETE FROM production WHERE id_production = 14;
 SELECT (SELECT COUNT(*) FROM production WHERE id_production = 14)          AS production_restante,
        (SELECT COUNT(*) FROM production_mot_cle WHERE id_production = 14)  AS mots_cles_restants,

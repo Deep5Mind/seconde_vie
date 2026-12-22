@@ -1,0 +1,13 @@
+{# Écrire aux auteurs (RG-27). Une personne connectée n'a que le message à saisir. #}
+<section class="cadre bloc" id="message">
+  <h2 class="cadre-titre">Écrire aux auteurs</h2>
+  <form method="post" action="{{ url_for('compte.message', id_production=p.id_production) }}">
+    <input type="hidden" name="jeton" value="{{ jeton() }}">
+    {% if not g.compte %}
+    <div class="mb-2"><label class="form-label small mb-1" for="msg-nom">Votre nom</label><input class="form-control form-control-sm" id="msg-nom" name="nom" required maxlength="120" autocomplete="name"></div>
+    <div class="mb-2"><label class="form-label small mb-1" for="msg-email">Votre adresse, pour la réponse</label><input class="form-control form-control-sm" type="email" id="msg-email" name="email" required maxlength="150" autocomplete="email"></div>
+    {% endif %}
+    <div class="mb-2"><label class="form-label small mb-1" for="msg-contenu">Message</label><textarea class="form-control form-control-sm" id="msg-contenu" name="contenu" rows="3" required minlength="20" maxlength="2000"></textarea></div>
+    <button class="btn btn-sm btn-trait" type="submit">Envoyer <span class="fleche">→</span></button>
+  </form>
+</section>

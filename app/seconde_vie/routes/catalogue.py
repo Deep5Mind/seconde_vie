@@ -1,13 +1,15 @@
 """Pages publiques : accueil et recherche, fiche détaillée, téléchargement,
 partage et export BibTeX."""
+import io
 import math
 import os
 from urllib.parse import quote
 
-from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
+from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template,
                    request, send_file, session, url_for, Response)
 
-from ..fichiers import chemin_absolu, est_url
+from ..acces import peut_modifier, peut_voir
+from ..fichiers import est_url, relire
 from ..libelles import CANAUX_PARTAGE
 from ..requetes import catalogue, productions, referentiels
 
@@ -16,17 +18,36 @@ bp = Blueprint("catalogue", __name__)
 FILTRES = ("q", "pays", "pays_etudie", "etablissement", "domaine", "type", "mot_cle", "langue", "annee", "tri")
 
 
+def _notice_lisible(id_production):
+    """Notice de la production, si la personne a le droit de la lire (RG-26).
+    Sinon : 404 tant qu'elle n'est pas validée, page « accès restreint » ensuite."""
+    p = productions.notice(id_production)
+    if p is None:
+        abort(404)
+    if not peut_voir(p):
+        if p["statut_validation"] != "validee":
+            abort(404)
+        abort(Response(render_template("production/acces_restreint.html", p=p,
+                                       auteurs=productions.auteurs(id_production)), 403))
+    return p
+
+
+def _enregistrer(id_production, type_interaction, **details):
+    productions.enregistrer_interaction(id_production, type_interaction,
+                                        id_compte=g.compte["id_compte"] if g.compte else None, **details)
+
+
 @bp.route("/")
 def accueil():
     filtres = {k: request.args.get(k, "").strip() for k in FILTRES}
     page = max(1, request.args.get("page", 1, type=int))
     par_page = current_app.config["RESULTATS_PAR_PAGE"]
-    resultats, total = catalogue.rechercher(filtres, page, par_page)
+    resultats, total = catalogue.rechercher(filtres, page, par_page, connecte=bool(g.compte))
     return render_template(
         "index.html",
         filtres=filtres, resultats=resultats, total=total, page=page,
         nb_pages=max(1, math.ceil(total / par_page)),
-        chiffres=catalogue.chiffres_cles(),
+        chiffres=catalogue.chiffres_cles(connecte=bool(g.compte)),
         ref=dict(pays=referentiels.pays_etablissements(), tous_pays=referentiels.tous_les_pays(),
                  etablissements=referentiels.etablissements(), domaines=referentiels.domaines(),
                  types=referentiels.types_production(), mots=referentiels.mots_cles_utilises(),
@@ -37,15 +58,13 @@ def accueil():
 
 @bp.route("/production/<int:id_production>")
 def detail(id_production):
-    p = productions.notice(id_production)
-    if p is None:
-        abort(404)
+    p = _notice_lisible(id_production)
     # Incrémentation automatique du compteur de vues : une consultation par
-    # session et par production, et seulement pour une production publique.
+    # session et par production, et seulement pour une production validée.
     if p["statut_validation"] == "validee":
         vues = session.get("vues", [])
         if id_production not in vues:
-            productions.enregistrer_interaction(id_production, "consultation")
+            _enregistrer(id_production, "consultation")
             session["vues"] = (vues + [id_production])[-200:]
             p["nb_consultations"] += 1
     return render_template(
@@ -57,42 +76,37 @@ def detail(id_production):
         mots_cles=productions.mots_cles(id_production),
         pays_couverts=productions.pays_couverts(id_production),
         citations=productions.citations_recues(id_production),
-        canaux=CANAUX_PARTAGE,
+        canaux=CANAUX_PARTAGE, est_auteur=peut_modifier(id_production),
     )
 
 
 @bp.route("/production/<int:id_production>/telecharger/<int:id_version>")
 def telecharger(id_production, id_version):
+    p = _notice_lisible(id_production)
     v = productions.version(id_production, id_version)
     if v is None:
         abort(404)
-    publique = productions.statut(id_production) == "validee"
-    if est_url(v["chemin_pdf"]):
-        if publique:
-            productions.enregistrer_interaction(id_production, "telechargement", id_version=id_version)
-        return redirect(v["chemin_pdf"])
-    try:
-        absolu = chemin_absolu(v["chemin_pdf"])
-    except ValueError:
-        abort(400)
-    if not os.path.isfile(absolu):
-        flash("Ce PDF n'est pas présent dans le prototype : le jeu d'essai référence des fichiers fictifs. "
-              "Les documents déposés par le formulaire, eux, sont bien téléchargeables.", "warning")
+    lien = est_url(v["chemin_pdf"])
+    contenu = None if lien else relire(id_version)
+    if not lien and contenu is None:
+        flash("Le fichier de cette version n'est pas dans la base.", "warning")
         return redirect(url_for("catalogue.detail", id_production=id_production) + "#versions")
-    if publique:
-        productions.enregistrer_interaction(id_production, "telechargement", id_version=id_version)
-    return send_file(absolu, mimetype="application/pdf", as_attachment=True,
-                     download_name=os.path.basename(absolu))
+    if p["statut_validation"] == "validee":
+        _enregistrer(id_production, "telechargement", id_version=id_version)
+    if lien:
+        return redirect(v["chemin_pdf"])
+    return send_file(io.BytesIO(contenu), mimetype="application/pdf", as_attachment=True,
+                     download_name=os.path.basename(v["chemin_pdf"]))
 
 
 @bp.route("/production/<int:id_production>/partager", methods=["POST"])
 def partager(id_production):
-    p = productions.notice(id_production)
+    p = _notice_lisible(id_production)
     canal = request.form.get("canal", "")
-    if p is None or canal not in CANAUX_PARTAGE:
+    if canal not in CANAUX_PARTAGE:
         abort(400)
     if p["statut_validation"] == "validee":
-        productions.enregistrer_interaction(id_production, "partage", canal=canal)
+        _enregistrer(id_production, "partage", canal=canal)
     lien = url_for("catalogue.detail", id_production=id_production, _external=True)
     texte = f"{p['titre']} ({p['code_production']}), sur Seconde Vie"
     cibles = {
@@ -110,9 +124,7 @@ def partager(id_production):
 @bp.route("/production/<int:id_production>/citer.bib")
 def bibtex(id_production):
     """Export BibTeX : la production devient citable dans un mémoire en LaTeX."""
-    p = productions.notice(id_production)
-    if p is None:
-        abort(404)
+    p = _notice_lisible(id_production)
     noms = " and ".join(f"{a['nom'].title()}, {a['prenom']}" for a in productions.auteurs(id_production))
     entree = {"memoire": "mastersthesis", "rapport_stage": "techreport"}.get(p["code_type"], "misc")
     champs = [

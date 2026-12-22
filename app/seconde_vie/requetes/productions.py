@@ -1,8 +1,9 @@
 """Fiche détaillée, dépôt, nouvelle version, validation et journal de visibilité.
 
-Les requêtes reprennent celles de queries.sql (sections Q2 et Q6).
+Les requêtes reprennent celles de 05_requetes.sql (sections Q2 et Q6).
 """
 from ..db import lire_tout, lire_un, lire_valeur, executer, transaction
+from ..fichiers import chemin_relatif, ranger, taille_ko
 
 
 # ------------------------------------------------------------------ lecture (Q2)
@@ -100,10 +101,11 @@ def version(id_production, id_version):
 
 
 # ------------------------------------------------------------------ journal de visibilité (Q6.3 à Q6.5)
-def enregistrer_interaction(id_production, type_interaction, id_version=None, canal=None, pays=None):
-    """Incrémente un compteur en ajoutant un événement au journal."""
-    executer("""INSERT INTO interaction (type_interaction, canal_partage, code_pays_visiteur, id_production, id_version)
-                VALUES (%s, %s, %s, %s, %s)""", (type_interaction, canal, pays, id_production, id_version))
+def enregistrer_interaction(id_production, type_interaction, id_version=None, canal=None, pays=None, id_compte=None):
+    """Incrémente un compteur en ajoutant un événement au journal (id_compte vide pour un visiteur)."""
+    executer("""INSERT INTO interaction (type_interaction, canal_partage, code_pays_visiteur, id_production,
+                                         id_version, id_compte)
+                VALUES (%s, %s, %s, %s, %s, %s)""", (type_interaction, canal, pays, id_production, id_version, id_compte))
 
 
 # ------------------------------------------------------------------ dépôt d'une production
@@ -124,9 +126,9 @@ def deposer(d):
         code = prochain_code(cur, d["date_publication"][:4])
         cur.execute("""
             INSERT INTO production (code_production, titre, resume, date_publication, langue, licence,
-                                    statut_validation, id_type, id_domaine, id_etablissement, id_projet)
-            VALUES (%s, %s, %s, %s, %s, %s, 'soumise', %s, %s, %s, NULL)""",
-                    (code, d["titre"], d["resume"], d["date_publication"], d["langue"], d["licence"],
+                                    niveau_acces, statut_validation, id_type, id_domaine, id_etablissement, id_projet)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, 'soumise', %s, %s, %s, NULL)""",
+                    (code, d["titre"], d["resume"], d["date_publication"], d["langue"], d["licence"], d["niveau_acces"],
                      d["id_type"], d["id_domaine"], d["id_etablissement"]))
         id_production = cur.lastrowid
 
@@ -151,17 +153,38 @@ def deposer(d):
             cur.execute("INSERT INTO couverture_geographique (id_production, id_pays) VALUES (%s, %s)",
                         (id_production, id_pays))
 
-        chemin = d["chemin_pdf_fn"](code, "v1.0")
-        cur.execute("""
-            INSERT INTO version_production (id_production, numero_version, chemin_pdf, taille_ko,
-                                            note_modification, est_courante, id_deposant)
-            VALUES (%s, 'v1.0', %s, %s, %s, 1, %s)""",
-                    (id_production, chemin, d.get("taille_ko"), d["note"], d["id_auteur"]))
+        _inserer_version(cur, id_production, code, "v1.0", d["note"], d["id_auteur"], d["pdf"], d["url_pdf"])
 
         for r in d["ressources"]:
             cur.execute("INSERT INTO ressource (id_production, type_ressource, libelle, url) "
                         "VALUES (%s, %s, %s, %s)", (id_production, r["type"], r["libelle"], r["url"]))
     return id_production, code
+
+
+def _inserer_version(cur, id_production, code, numero, note, id_deposant, pdf, url_pdf):
+    """Ajoute une version courante ; pdf (octets) est rangé dans la base, sinon url_pdf est gardée."""
+    cur.execute("""
+        INSERT INTO version_production (id_production, numero_version, chemin_pdf, taille_ko,
+                                        note_modification, est_courante, id_deposant)
+        VALUES (%s, %s, %s, %s, %s, 1, %s)""",
+                (id_production, numero, chemin_relatif(code, numero) if pdf else url_pdf,
+                 taille_ko(pdf) if pdf else None, note, id_deposant))
+    if pdf:
+        ranger(cur, cur.lastrowid, pdf)
+
+
+# ------------------------------------------------------------------ modification de la notice (RG-28, RG-29)
+def modifier(id_production, niveau_acces, titre=None, resume=None):
+    """Titre et résumé ne changent que tant que la production n'est pas validée ;
+    elle repart alors vers l'encadreur au statut « soumise »."""
+    if titre is None:
+        executer("UPDATE production SET niveau_acces = %s WHERE id_production = %s", (niveau_acces, id_production))
+    else:
+        executer("""UPDATE production
+                       SET niveau_acces = %s, titre = %s, resume = %s,
+                           statut_validation = 'soumise', id_validateur = NULL, date_validation = NULL
+                     WHERE id_production = %s AND statut_validation <> 'validee'""",
+                 (niveau_acces, titre, resume, id_production))
 
 
 # ------------------------------------------------------------------ nouvelle version (Q6.2)
@@ -171,34 +194,16 @@ def numeros_suivants(numero):
     return f"v{majeur}.{int(mineur) + 1}", f"v{int(majeur) + 1}.0"
 
 
-def ajouter_version(id_production, numero, chemin, taille_ko, note, id_deposant):
+def ajouter_version(id_production, code, numero, note, id_deposant, pdf, url_pdf):
     """Bascule est_courante : l'ancienne version cesse d'être courante, la
     nouvelle le devient, dans une même transaction (tout ou rien)."""
     with transaction() as cur:
         cur.execute("UPDATE version_production SET est_courante = 0 "
                     "WHERE id_production = %s AND est_courante = 1", (id_production,))
-        cur.execute("""
-            INSERT INTO version_production (id_production, numero_version, chemin_pdf, taille_ko,
-                                            note_modification, est_courante, id_deposant)
-            VALUES (%s, %s, %s, %s, %s, 1, %s)""", (id_production, numero, chemin, taille_ko, note, id_deposant))
+        _inserer_version(cur, id_production, code, numero, note, id_deposant, pdf, url_pdf)
 
 
 # ------------------------------------------------------------------ validation académique (Q6.1)
-def en_attente():
-    """Productions soumises ou en révision, avec leurs encadreurs possibles."""
-    lignes = lire_tout("""
-        SELECT p.id_production, p.code_production, p.titre, p.statut_validation, p.date_creation,
-               e.sigle AS sigle_etablissement, t.libelle_type
-          FROM production p
-          JOIN etablissement e   ON e.id_etablissement = p.id_etablissement
-          JOIN type_production t ON t.id_type = p.id_type
-         WHERE p.statut_validation IN ('soumise', 'en_revision')
-         ORDER BY p.date_creation""")
-    for l in lignes:
-        l["encadrants"] = encadrants(l["id_production"])
-    return lignes
-
-
 def decider(id_production, decision, id_encadreur, commentaire):
     """Applique la décision ; le déclencheur RG-14 contrôle le validateur."""
     if decision == "en_revision":

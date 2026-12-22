@@ -1,4 +1,4 @@
-"""Annuaire des étudiants et portfolio (requêtes Q3 de queries.sql)."""
+"""Annuaire des étudiants et portfolio (requêtes Q3 de 05_requetes.sql)."""
 from ..db import lire_tout, lire_un
 
 
@@ -48,7 +48,7 @@ def liens(id_etudiant):
 def productions(id_etudiant):
     return lire_tout("""
         SELECT p.id_production, p.code_production, p.titre, p.date_publication, p.statut_validation,
-               t.libelle_type, c.role_auteur, vc.numero_version AS version_courante,
+               p.niveau_acces, p.commentaire_validation, t.libelle_type, c.role_auteur, vc.numero_version AS version_courante,
                vis.nb_consultations, vis.nb_telechargements, vis.nb_citations
           FROM collaboration c
           JOIN production p                ON p.id_production = c.id_production

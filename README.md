@@ -10,43 +10,47 @@ Seconde Vie réunit dans une même base les mémoires, analyses statistiques, ap
 ```
 seconde_vie/
 ├── README.md
+├── render.yaml               déploiement de l'application sur Render
 ├── sql/
-│   ├── schema.sql            création de la base : 23 tables, 3 vues, 3 déclencheurs
-│   ├── seed.sql              jeu d'essai (17 productions, 24 versions, 1 984 interactions)
-│   ├── queries.sql           requêtes métier : recherche, fiche, portfolio, classements, statistiques, mises à jour
-│   ├── tests_integrite.sql   15 tests des contraintes d'intégrité (tout est annulé à la fin)
-│   └── securite.sql          rôles et droits (GRANT, REVOKE), non exécuté par défaut
+│   ├── 00_executer_tout.sql  crée la base puis lance 01, 02, 03 et 04 dans l'ordre
+│   ├── 01_tables.sql         les 26 tables : acteurs, productions, ressources et visibilité
+│   ├── 02_triggers.sql       les 3 triggers (règles de validation et de suppression)
+│   ├── 03_vues.sql           les 4 vues (version courante, visibilité, catalogues interne et public)
+│   ├── 04_donnees.sql        jeu d'essai (17 productions, 24 versions et leurs PDF, 33 comptes sans mot de passe)
+│   ├── 05_requetes.sql       40 requêtes métier : recherche, fiche, portfolio, classements, statistiques, mises à jour
+│   ├── 06_tests.sql          20 tests des contraintes d'intégrité (tout est annulé à la fin)
+│   └── 07_securite.sql       rôles et droits (GRANT, REVOKE), en local, non exécuté par défaut
 ├── modelisation/
 │   ├── mcd_seconde_vie_vue_ensemble.png / .svg   MCD MERISE, vue d'ensemble
-│   ├── mcd_vue_a_ … mcd_vue_d_ (.png / .svg)       MCD détaillé par bloc
+│   ├── mcd_vue_a_ … mcd_vue_e_ (.png / .svg)       MCD détaillé par thème
 │   ├── mcd_seconde_vie.mmd                        MCD en Mermaid (erDiagram)
 │   ├── mcd_seconde_vie_mermaid.png                rendu du fichier Mermaid
 │   └── mld_seconde_vie.dbml                       modèle logique et physique en DBML (dbdiagram.io)
 ├── docs/
-│   ├── groupe6_seconde_vie_centralisation_archivage_productions_academiques.docx   présentation (5 pages)
+│   ├── groupe6_seconde_vie_centralisation_archivage_productions_academiques.docx   présentation (6 pages, plus la page de garde)
 │   ├── groupe6_seconde_vie_dossier_modelisation.docx                              dossier de modélisation
 │   ├── groupe6_seconde_vie_specification_ecrans.docx                              document des écrans
+│   ├── groupe6_seconde_vie_guide_prise_en_main.docx                               guide de prise en main (3 pages)
 │   └── captures/             captures d'écran de l'application
+├── equipe/                   documents internes de l'équipe, à ne pas rendre
 └── app/                      prototype web (Python, Flask, Jinja2, Bootstrap)
     ├── run.py                point d'entrée (python run.py en local, gunicorn run:app sur Render)
     ├── requirements.txt
     ├── .env.example          modèle de configuration, sans aucun secret
-    ├── render.yaml           déploiement sur Render
     └── seconde_vie/          code de l'application (config, accès aux données, routes, gabarits)
 ```
 
 ## 1. Créer la base (MariaDB 10.4, XAMPP)
 
-Démarrer MySQL depuis le panneau XAMPP, puis, dans un terminal placé dans le dossier `seconde_vie` :
+Démarrer MySQL depuis le panneau XAMPP, puis, dans un terminal placé dans le dossier `seconde_vie/sql` :
 
 ```
-mysql -u <utilisateur> -p --default-character-set=utf8mb4 < sql/schema.sql
-mysql -u <utilisateur> -p --default-character-set=utf8mb4 < sql/seed.sql
-mysql -u <utilisateur> -p --default-character-set=utf8mb4 --table < sql/queries.sql
-mysql -u <utilisateur> -p --default-character-set=utf8mb4 --force --table < sql/tests_integrite.sql
+mysql -u <utilisateur> -p --abort-source-on-error --default-character-set=utf8mb4 -e "SOURCE 00_executer_tout.sql"
+mysql -u <utilisateur> -p --default-character-set=utf8mb4 --table seconde_vie -e "SOURCE 05_requetes.sql"
+mysql -u <utilisateur> -p --default-character-set=utf8mb4 --force --table seconde_vie -e "SOURCE 06_tests.sql"
 ```
 
-`schema.sql` supprime puis recrée la base `seconde_vie` : relancer `schema.sql` puis `seed.sql` remet toujours la base dans son état de départ. Les tests T01 à T14 de `tests_integrite.sql` doivent tous échouer (c'est le but) ; l'option `--force` permet au script d'aller jusqu'au bout.
+La première commande crée toute la base et s'arrête à la première erreur. `00_executer_tout.sql` supprime puis recrée la base `seconde_vie` : le relancer remet toujours la base dans son état de départ. Les tests T01 à T18 de `06_tests.sql` doivent tous échouer (c'est le but), T19 échoue puis réussit, T20 réussit ; l'option `--force` permet au script d'aller jusqu'au bout.
 
 ## 2. Lancer l'application en local
 
@@ -56,27 +60,34 @@ Python 3.10 ou plus récent.
 cd app
 pip install -r requirements.txt
 copy .env.example .env
+python -m flask --app run mdp-demo
 python run.py
 ```
 
-Renseigner ensuite dans `.env` l'utilisateur et le mot de passe MariaDB, ainsi qu'une clé `SECRET_KEY` aléatoire. Le fichier `.env` reste sur la machine : il est exclu du dépôt par `.gitignore` et ne doit jamais être partagé. L'application répond sur http://127.0.0.1:5000.
+Avant la troisième commande, renseigner dans `.env` l'utilisateur et le mot de passe MariaDB, ainsi qu'une clé `SECRET_KEY` aléatoire. `mdp-demo` demande un mot de passe et l'attribue aux comptes du jeu d'essai ; il n'est écrit nulle part, et la commande est à relancer chaque fois que la base est recréée. Le fichier `.env` reste sur la machine : il est exclu du dépôt par `.gitignore` et ne doit jamais être partagé. L'application répond sur http://127.0.0.1:5000.
 
-Écrans disponibles : catalogue et recherche (`/`), fiche d'une production avec l'historique de ses versions, dépôt d'une production (`/deposer`), nouvelle version, liste des étudiants et portfolio, tableau de bord avec la file de validation (`/tableau-de-bord`).
+Écrans disponibles : catalogue et recherche (`/`), fiche d'une production avec l'historique de ses versions, dépôt (`/deposer`), nouvelle version, modification, liste des étudiants et portfolio, tableau de bord (`/tableau-de-bord`), connexion et inscription, espace personnel (`/mon-espace`) où l'étudiant lit ses messages et où l'encadreur valide.
 
-## 3. Déployer sur Render
+## 3. Mettre en ligne
 
-1. Créer une base MariaDB 10.4 ou plus récente accessible depuis Internet, puis y charger `sql/schema.sql` (sans les lignes `DROP DATABASE` et `CREATE DATABASE` si l'hébergeur crée la base lui-même) et `sql/seed.sql`. Un serveur MySQL 8 ne convient pas tel quel, car il refuse les contraintes CHECK posées sur des colonnes de clé étrangère.
-2. Publier le dossier sur GitHub, puis créer sur Render un service à partir de `app/render.yaml`.
-3. Saisir `DATABASE_URL` dans le tableau de bord Render (format `mysql://utilisateur:motdepasse@hote:port/seconde_vie`) ; `SECRET_KEY` est générée par Render.
+1. Chez alwaysdata, créer une base MariaDB et un utilisateur depuis l'interface d'administration, puis importer dans phpMyAdmin, dans l'ordre, `01_tables.sql`, `02_triggers.sql`, `03_vues.sql` et `04_donnees.sql` (le fichier 00 ne sert qu'en local). Un serveur MySQL 8 ne convient pas tel quel, car il refuse les contraintes CHECK posées sur des colonnes de clé étrangère.
+2. Activer les comptes de démonstration : sur son ordinateur, ajouter `DATABASE_URL` et `DB_SSL=1` dans `.env`, lancer `mdp-demo`, puis retirer ces deux lignes.
+3. Publier le dossier dans un dépôt GitHub privé, puis créer sur Render un « Blueprint » à partir de ce dépôt (Render lit `render.yaml`).
+4. Saisir `DATABASE_URL` dans le tableau de bord Render (format `mysql://utilisateur:motdepasse@hote:port/base`) ; `SECRET_KEY` est générée par Render.
 
-Sur l'offre gratuite de Render, le disque du service n'est pas conservé entre deux déploiements : les PDF déposés en ligne doivent être donnés par une adresse (lien https) ou stockés sur un disque persistant.
+L'offre gratuite d'alwaysdata n'accepte pas un compte qui ne contient qu'une base : y créer aussi un site « Python WSGI » (application `app/run.py`, dossier de travail `app/`, variables `DATABASE_URL`, `DB_SSL=1`, `SECRET_KEY`, `EN_LIGNE=1`). Ce site sert d'adresse de secours.
+
+Le disque de Render est effacé à chaque redémarrage ; les PDF déposés n'en dépendent pas, car ils sont rangés dans la base (table `fichier_pdf`). Le service gratuit s'endort après 15 minutes sans visite et met environ une minute à se réveiller.
+
+Les scripts ont été testés sur MariaDB 10.4.32 (XAMPP), pas encore sur la version de l'hébergeur.
 
 ## 4. Sécurité
 
 * Aucun mot de passe, aucune clé et aucun identifiant de base ne figure dans les fichiers livrés : ils sont lus dans `.env` (local) ou dans les variables d'environnement de Render.
-* `sql/securite.sql` crée quatre rôles (lecteur, analyste, application, administrateur) selon le principe du moindre privilège ; les mots de passe y sont masqués par `***` et se saisissent au moment de l'exécution.
+* Les mots de passe des comptes ne sont gardés que sous forme d'empreinte ; chaque formulaire porte un jeton lié à la session.
+* `sql/07_securite.sql` crée quatre rôles (lecteur, analyste, application, administrateur) selon le principe du moindre privilège ; les mots de passe y sont masqués par `***` et se saisissent au moment de l'exécution.
 * Les étudiants, encadreurs et productions du jeu d'essai sont fictifs (adresses en `.edu.test`) ; seuls les noms des établissements sont réels.
 
 ## 5. Évolutions prévues
 
-Comptes et authentification (étudiant, encadreur, administrateur), modération des dépôts, export BibTeX enrichi et identifiants pérennes (DOI), moissonnage OAI-PMH, recherche plein texte multilingue, tableau de bord par établissement.
+Avis par courriel et mot de passe oublié, signalement d'un plagiat ou d'un fichier illisible, identifiants pérennes (DOI), moissonnage OAI-PMH, recherche plein texte multilingue, tableau de bord par établissement.

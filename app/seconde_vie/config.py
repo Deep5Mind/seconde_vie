@@ -42,11 +42,15 @@ def _parametres_base():
 
 
 class Config:
+    # À fixer en ligne : sans elle, chaque processus tire la sienne et les connexions se perdent.
     SECRET_KEY = os.getenv("SECRET_KEY") or os.urandom(24).hex()
+    # En ligne, l'hébergeur reçoit le https à notre place : Render pose RENDER, ailleurs on pose EN_LIGNE=1.
+    EN_LIGNE = bool(os.getenv("RENDER")) or os.getenv("EN_LIGNE", "0") == "1"
+    # Cookie de session : invisible pour JavaScript, limité au site, et en https seulement en ligne.
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = EN_LIGNE
     BASE = _parametres_base()
-    # Connexion chiffrée vers une base hébergée (Aiven, PlanetScale...) : DB_SSL=1
+    # Connexion chiffrée vers une base hébergée : DB_SSL=1
     DB_SSL = os.getenv("DB_SSL", "0") == "1"
-    # Dossier où sont rangés les PDF déposés (chemin_pdf = "depots/<code>/<fichier>.pdf")
-    DOSSIER_FICHIERS = os.getenv("DOSSIER_FICHIERS", os.path.join(DOSSIER_APP, "fichiers"))
-    MAX_CONTENT_LENGTH = 20 * 1024 * 1024  # 20 Mo par PDF
+    MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 Mo par dépôt (les PDF sont rangés dans la base)
     RESULTATS_PAR_PAGE = 9

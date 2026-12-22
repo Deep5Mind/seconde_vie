@@ -2,23 +2,28 @@
 {% block titre %}Étudiants{% endblock %}
 {% block contenu %}
 <div class="container">
-  <h1 class="h4 fw-bold text-sv mb-1">Étudiants auteurs</h1>
-  <p class="text-muted small mb-3">Chaque étudiant dispose d'un portfolio public qui rassemble ses productions, ses compétences et ses liens.</p>
-  <div class="panneau p-0">
-    <table class="table table-sv table-hover align-middle mb-0">
-      <thead><tr><th>Étudiant</th><th>Formation</th><th>Niveau</th><th>Établissement</th><th class="text-end">Productions validées</th></tr></thead>
-      <tbody>
-      {% for e in etudiants %}
-        <tr>
-          <td><a href="{{ url_for('etudiants.portfolio', id_etudiant=e.id_etudiant) }}">{{ e.prenom }} {{ e.nom }}</a></td>
-          <td class="small">{{ e.nom_filiere }}</td>
-          <td class="small">{{ e.code_niveau }}</td>
-          <td class="small">{{ e.sigle_etablissement }} ({{ e.nom_pays }})</td>
-          <td class="text-end">{{ e.nb_validees }}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
+  <section class="page-tete">
+    <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › Étudiants</nav>
+    <h1 class="page-titre">Étudiants <span class="serif">auteurs</span></h1>
+    <p class="chapeau mb-0">Chaque étudiant dispose d'un portfolio public qui rassemble ses productions, ses compétences et ses liens.</p>
+  </section>
+  <div class="cadre px-3 pb-2">
+    <div class="table-responsive">
+      <table class="table table-sv align-middle">
+        <thead><tr><th>Étudiant</th><th>Formation</th><th>Niveau</th><th>Établissement</th><th class="text-end">Productions validées</th></tr></thead>
+        <tbody>
+        {% for e in etudiants %}
+          <tr>
+            <td><div class="auteur"><span class="initiales c{{ e.id_etudiant % 6 }}" aria-hidden="true" style="width:32px;height:32px;font-size:.8rem">{{ e.prenom[0] }}{{ e.nom[0] }}</span><a href="{{ url_for('etudiants.portfolio', id_etudiant=e.id_etudiant) }}">{{ e.prenom }} {{ e.nom }}</a></div></td>
+            <td class="small">{{ e.nom_filiere }}</td>
+            <td><span class="code">{{ e.code_niveau }}</span></td>
+            <td class="small">{{ e.sigle_etablissement }} ({{ e.nom_pays }})</td>
+            <td class="text-end nombre">{{ e.nb_validees }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 {% endblock %}

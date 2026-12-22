@@ -7,3 +7,7 @@ __pycache__/
 ~$*
 .venv/
 venv/
+# Documents Word : seuls la présentation et le dossier de modélisation sont publiés
+*.docx
+!docs/groupe6_seconde_vie_centralisation_archivage_productions_academiques.docx
+!docs/groupe6_seconde_vie_dossier_modelisation.docx

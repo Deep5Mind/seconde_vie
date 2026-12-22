@@ -12,7 +12,7 @@
 <polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1012.1,654.6 1111.0,699.5"/>
 <polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="466.5,634.9 621.5,546.3"/>
 <polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="408.5,663.9 240.5,737.8"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="710.0,662.2 710.0,554.7"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="710.0,662.2 710.0,564.3"/>
 <polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="710.0,697.8 710.0,776.6"/>
 <ellipse cx="440" cy="230" rx="53.0" ry="17.8" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
 <text x="440" y="234.0" font-size="13.5" font-weight="bold" fill="#113E7D" text-anchor="middle">CLASSER</text>
@@ -28,20 +28,21 @@
 <text x="440" y="654.1" font-size="13.5" font-weight="bold" fill="#113E7D" text-anchor="middle">INDEXER</text>
 <ellipse cx="710" cy="680" rx="55.0" ry="17.8" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
 <text x="710" y="684.1" font-size="13.5" font-weight="bold" fill="#113E7D" text-anchor="middle">REALISER</text>
-<rect x="621.5" y="305.3" width="177.0" height="249.4" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="621.5" y="305.3" width="177.0" height="28.5" fill="#113E7D"/>
-<text x="710" y="325.0" font-size="15" font-weight="bold" fill="white" text-anchor="middle">PRODUCTION</text>
-<text x="634.5" y="354.8" font-size="13.5" font-weight="bold" text-decoration="underline" fill="#113E7D">id_production</text>
-<text x="634.5" y="373.9" font-size="13.5" fill="#222">code_production</text>
-<text x="634.5" y="393.1" font-size="13.5" fill="#222">titre</text>
-<text x="634.5" y="412.3" font-size="13.5" fill="#222">resume</text>
-<text x="634.5" y="431.4" font-size="13.5" fill="#222">date_publication</text>
-<text x="634.5" y="450.6" font-size="13.5" fill="#222">langue</text>
-<text x="634.5" y="469.8" font-size="13.5" fill="#222">licence</text>
-<text x="634.5" y="489.0" font-size="13.5" fill="#222">statut_validation</text>
-<text x="634.5" y="508.1" font-size="13.5" fill="#222">date_validation</text>
-<text x="634.5" y="527.3" font-size="13.5" fill="#222">commentaire_validation</text>
-<text x="634.5" y="546.5" font-size="13.5" fill="#222">date_creation</text>
+<rect x="621.5" y="295.7" width="177.0" height="268.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="621.5" y="295.7" width="177.0" height="28.5" fill="#113E7D"/>
+<text x="710" y="315.4" font-size="15" font-weight="bold" fill="white" text-anchor="middle">PRODUCTION</text>
+<text x="634.5" y="345.2" font-size="13.5" font-weight="bold" text-decoration="underline" fill="#113E7D">id_production</text>
+<text x="634.5" y="364.4" font-size="13.5" fill="#222">code_production</text>
+<text x="634.5" y="383.5" font-size="13.5" fill="#222">titre</text>
+<text x="634.5" y="402.7" font-size="13.5" fill="#222">resume</text>
+<text x="634.5" y="421.9" font-size="13.5" fill="#222">date_publication</text>
+<text x="634.5" y="441.0" font-size="13.5" fill="#222">langue</text>
+<text x="634.5" y="460.2" font-size="13.5" fill="#222">licence</text>
+<text x="634.5" y="479.4" font-size="13.5" fill="#222">niveau_acces</text>
+<text x="634.5" y="498.5" font-size="13.5" fill="#222">statut_validation</text>
+<text x="634.5" y="517.7" font-size="13.5" fill="#222">date_validation</text>
+<text x="634.5" y="536.9" font-size="13.5" fill="#222">commentaire_validation</text>
+<text x="634.5" y="556.1" font-size="13.5" fill="#222">date_creation</text>
 <rect x="102.5" y="62.4" width="175.0" height="115.2" fill="white" stroke="#113E7D" stroke-width="1.6"/>
 <rect x="102.5" y="62.4" width="175.0" height="28.5" fill="#113E7D"/>
 <text x="190" y="82.1" font-size="15" font-weight="bold" fill="white" text-anchor="middle">TYPE_PRODUCTION</text>
@@ -91,6 +92,6 @@
 <text x="1084.2" y="705.4" font-size="14" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
 <text x="606.6" y="573.5" font-size="14" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
 <text x="267.3" y="744.0" font-size="14" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="722.0" y="583.6" font-size="14" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="722.0" y="593.2" font-size="14" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
 <text x="698.0" y="757.5" font-size="14" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
 </svg>

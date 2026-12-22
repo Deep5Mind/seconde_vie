@@ -1,5 +1,5 @@
 %% Seconde Vie : modèle conceptuel des données (Groupe 6, ISE 2, ENSAE Dakar)
-%% Notation Mermaid erDiagram. Les entités portent les noms des tables de schema.sql en majuscules ;
+%% Notation Mermaid erDiagram. Les entités portent les noms des tables de 01_tables.sql en majuscules ;
 %% les cardinalités MERISE (min,max) sont traduites en pattes d'oie : la marque placée à côté
 %% d'une entité indique combien d'occurrences de cette entité sont liées à une occurrence de l'autre.
 %% Les associations porteuses de données (CONTRIBUER, ENCADRER, POSSEDER) indiquent leurs attributs entre parenthèses.
@@ -64,6 +64,12 @@ erDiagram
         varchar fonction
         varchar organisme_externe
     }
+    COMPTE {
+        int id_compte PK
+        varchar empreinte_mdp
+        tinyint est_admin
+        datetime date_creation
+    }
     TYPE_PRODUCTION {
         tinyint id_type PK
         varchar code_type UK
@@ -89,6 +95,7 @@ erDiagram
         date date_publication
         char langue
         varchar licence
+        varchar niveau_acces
         varchar statut_validation
         datetime date_validation
         varchar commentaire_validation
@@ -128,6 +135,14 @@ erDiagram
         varchar reference_externe
         date date_citation
     }
+    MESSAGE {
+        int id_message PK
+        varchar contenu
+        varchar nom_expediteur
+        varchar email_expediteur
+        datetime date_envoi
+        tinyint est_lu
+    }
 
     ETABLISSEMENT }o--|| PAYS : "SITUER"
     DEPARTEMENT }o--|| ETABLISSEMENT : "RATTACHER"
@@ -154,3 +169,8 @@ erDiagram
     INTERACTION }o--o| VERSION_PRODUCTION : "CIBLER"
     CITATION }o--|| PRODUCTION : "ETRE_CITEE"
     CITATION }o--o| PRODUCTION : "CITER"
+    COMPTE |o--o| ETUDIANT : "CONNECTER"
+    COMPTE |o--o| ENCADREUR : "HABILITER"
+    INTERACTION }o--o| COMPTE : "EFFECTUER"
+    MESSAGE }o--|| PRODUCTION : "ADRESSER"
+    MESSAGE }o--o| COMPTE : "ECRIRE"

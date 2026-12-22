@@ -1,130 +1,261 @@
 {% extends "base.html" %}
 {% block titre %}Catalogue{% endblock %}
 {% block contenu %}
-<section class="bandeau py-4 mb-4">
+{# Grands axes du catalogue : chaque dossier regroupe des types de production.
+   Un type absent de ces groupes tombe dans un dossier « Autres ». #}
+{% set GROUPES = [
+  ('Mémoires & rapports', ['memoire', 'rapport_stage']),
+  ('Analyses & articles', ['analyse_statistique', 'article', 'poster']),
+  ('Codes & applications', ['code_source', 'application', 'tableau_bord']),
+  ('Jeux de données', ['jeu_donnees']),
+] %}
+{% set codes_ranges = GROUPES | map(attribute=1) | sum(start=[]) %}
+{% set autres = ref.types | rejectattr('code_type', 'in', codes_ranges) | list %}
+{% set accueil_complet = not filtre_actif and page == 1 %}
+
+{% if accueil_complet %}
+<section class="intro">
   <div class="container">
-    <div class="row align-items-center g-3">
-      <div class="col-lg-6">
-        <h1 class="h3 fw-bold mb-1">Donner une seconde vie aux travaux des étudiants africains</h1>
-        <p class="mb-0 opacity-75">Mémoires, analyses, codes, applications et jeux de données, archivés avec leurs versions et retrouvables par pays, établissement, domaine ou mot-clé.</p>
+    <div class="intro-meta etiquette">
+      <span>Mémoires · analyses · codes · données</span>
+      <span>Toute l'Afrique, toutes les langues</span>
+    </div>
+
+    <div class="intro-titre-zone">
+      <p class="intro-sur-titre">On vous présente</p>
+      <h1 class="intro-titre">Seconde <span class="serif"><span class="selection">V<i class="poignee p1" aria-hidden="true"></i><i class="poignee p2" aria-hidden="true"></i><i class="poignee p3" aria-hidden="true"></i><i class="poignee p4" aria-hidden="true"></i></span>ie</span></h1>
+      {% for classe, nom, couleur in [('curseur-violet', 'Awa N.', '#7B3FF2'), ('curseur-fuchsia', 'Aïcha K.', '#EE2E96'), ('curseur-vert', 'Brian O.', '#16A34A')] %}
+      <div class="curseur {{ classe }}" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 2l18 8.2-7.6 2.2L10 20z" fill="{{ couleur }}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>{{ nom }}</span>
       </div>
-      <div class="col-lg-6">
-        <div class="row text-center g-2">
-          <div class="col"><div class="chiffre">{{ chiffres.productions }}</div><div class="legende">productions validées</div></div>
-          <div class="col"><div class="chiffre">{{ chiffres.etudiants }}</div><div class="legende">étudiants auteurs</div></div>
-          <div class="col"><div class="chiffre">{{ chiffres.etablissements }}</div><div class="legende">établissements</div></div>
-          <div class="col"><div class="chiffre">{{ chiffres.pays_couverts }}</div><div class="legende">pays étudiés</div></div>
-          <div class="col"><div class="chiffre">{{ chiffres.versions }}</div><div class="legende">versions archivées</div></div>
+      {% endfor %}
+    </div>
+
+    <div class="row align-items-end g-4">
+      <div class="col-lg-7">
+        <p class="intro-accroche">Le <em>GitHub</em> des économistes et des statisticiens juniors.</p>
+        <p class="intro-texte mb-0">Mémoires, analyses, codes, applications et jeux de données d'étudiants africains, archivés avec toutes leurs versions, validés par un encadreur et retrouvables par pays, établissement, domaine ou mot-clé.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="intro-actions justify-content-lg-end">
+          <a class="btn btn-encre" href="#catalogue">Parcourir le catalogue <span class="fleche">↓</span></a>
+          <a class="btn btn-trait" href="{{ url_for('depot.deposer') }}">Déposer un travail <span class="fleche">→</span></a>
         </div>
       </div>
+    </div>
+
+    <div class="chiffres">
+      <div><strong>{{ chiffres.productions }}</strong><span>productions au catalogue</span></div>
+      <div><strong>{{ chiffres.etudiants }}</strong><span>étudiants auteurs</span></div>
+      <div><strong>{{ chiffres.etablissements }}</strong><span>établissements</span></div>
+      <div><strong>{{ chiffres.pays_couverts }}</strong><span>pays étudiés</span></div>
+      <div><strong>{{ chiffres.versions }}</strong><span>versions archivées</span></div>
     </div>
   </div>
 </section>
 
-<div class="container">
-  <div class="row g-4">
-    <aside class="col-lg-3">
-      <form method="get" class="panneau p-3" action="{{ url_for('catalogue.accueil') }}">
-        <div class="panneau-titre mb-2"><i class="bi bi-funnel"></i> Recherche filtrée</div>
-        <div class="mb-2">
-          <label class="form-label small mb-1" for="q">Mots du titre ou du résumé</label>
-          <input class="form-control form-control-sm" id="q" name="q" value="{{ filtres.q }}" placeholder="ex. chômage, eau, prix">
-        </div>
-        <div class="mb-2">
-          <label class="form-label small mb-1" for="pays">Pays de l'établissement</label>
-          <select class="form-select form-select-sm" id="pays" name="pays">
-            <option value="">Tous</option>
-            {% for x in ref.pays %}<option value="{{ x.code_iso }}" {{ 'selected' if filtres.pays == x.code_iso }}>{{ x.nom_pays }}</option>{% endfor %}
-          </select>
-        </div>
-        <div class="mb-2">
-          <label class="form-label small mb-1" for="pays_etudie">Pays étudié</label>
-          <select class="form-select form-select-sm" id="pays_etudie" name="pays_etudie">
-            <option value="">Tous</option>
-            {% for x in ref.tous_pays %}<option value="{{ x.code_iso }}" {{ 'selected' if filtres.pays_etudie == x.code_iso }}>{{ x.nom_pays }}</option>{% endfor %}
-          </select>
-        </div>
-        <div class="mb-2">
-          <label class="form-label small mb-1" for="etablissement">Établissement</label>
-          <select class="form-select form-select-sm" id="etablissement" name="etablissement">
-            <option value="">Tous</option>
-            {% for x in ref.etablissements %}<option value="{{ x.id_etablissement }}" {{ 'selected' if filtres.etablissement == x.id_etablissement|string }}>{{ x.sigle }} ({{ x.nom_pays }})</option>{% endfor %}
-          </select>
-        </div>
-        <div class="mb-2">
-          <label class="form-label small mb-1" for="domaine">Domaine d'étude</label>
-          <select class="form-select form-select-sm" id="domaine" name="domaine">
-            <option value="">Tous</option>
-            {% for x in ref.domaines %}<option value="{{ x.id_domaine }}" {{ 'selected' if filtres.domaine == x.id_domaine|string }}>{{ '\u00a0\u00a0\u00a0' if x.id_domaine_parent }}{{ x.nom_domaine }}</option>{% endfor %}
-          </select>
-        </div>
-        <div class="mb-2">
-          <label class="form-label small mb-1" for="type">Type de production</label>
-          <select class="form-select form-select-sm" id="type" name="type">
-            <option value="">Tous</option>
-            {% for x in ref.types %}<option value="{{ x.code_type }}" {{ 'selected' if filtres.type == x.code_type }}>{{ x.libelle_type }}</option>{% endfor %}
-          </select>
-        </div>
-        <div class="mb-2">
-          <label class="form-label small mb-1" for="mot_cle">Mot-clé</label>
-          <select class="form-select form-select-sm" id="mot_cle" name="mot_cle">
-            <option value="">Tous</option>
-            {% for x in ref.mots %}<option value="{{ x.libelle }}" {{ 'selected' if filtres.mot_cle == x.libelle }}>{{ x.libelle }} ({{ x.nb }})</option>{% endfor %}
-          </select>
-        </div>
-        <div class="row g-2 mb-3">
-          <div class="col-6">
-            <label class="form-label small mb-1" for="langue">Langue</label>
-            <select class="form-select form-select-sm" id="langue" name="langue">
-              <option value="">Toutes</option>
-              {% for k, v in LANGUES.items() %}<option value="{{ k }}" {{ 'selected' if filtres.langue == k }}>{{ v }}</option>{% endfor %}
-            </select>
-          </div>
-          <div class="col-6">
-            <label class="form-label small mb-1" for="annee">Année</label>
-            <select class="form-select form-select-sm" id="annee" name="annee">
-              <option value="">Toutes</option>
-              {% for a in ref.annees %}<option value="{{ a }}" {{ 'selected' if filtres.annee == a|string }}>{{ a }}</option>{% endfor %}
-            </select>
+<section class="section pt-2" aria-labelledby="titre-dossiers">
+  <div class="container">
+    <div class="section-tete">
+      <h2 class="section-titre" id="titre-dossiers">Les <span class="serif">dossiers</span></h2>
+      <p class="discret mb-0">Un dossier par grand axe ; chaque lien ouvre le catalogue filtré par type.</p>
+    </div>
+    <div class="dossiers">
+      {% for nom, codes in GROUPES %}
+      {% set types_groupe = ref.types | selectattr('code_type', 'in', codes) | list %}
+      {% if types_groupe %}
+      <div class="dossier">
+        <span class="dossier-num" aria-hidden="true">{{ loop.index }}</span>
+        <span class="dossier-feuille" aria-hidden="true"><span class="code">SV-2026 · {{ codes[0] }}</span></span>
+        <div class="dossier-face">
+          <h3 class="dossier-nom">{{ nom }}</h3>
+          <div class="dossier-liens">
+            {% for t in types_groupe %}<a href="{{ url_for('catalogue.accueil', type=t.code_type) }}">{{ t.libelle_type }}</a>{% endfor %}
           </div>
         </div>
-        <input type="hidden" name="tri" value="{{ filtres.tri }}">
-        <button class="btn btn-sv btn-sm w-100" type="submit"><i class="bi bi-search"></i> Rechercher</button>
-        {% if filtre_actif %}<a class="btn btn-link btn-sm w-100 mt-1" href="{{ url_for('catalogue.accueil') }}">Effacer les filtres</a>{% endif %}
-      </form>
-    </aside>
-
-    <section class="col-lg-9">
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <div><strong>{{ total }}</strong> production{{ 's' if total > 1 }} validée{{ 's' if total > 1 }}{% if filtre_actif %} correspondant aux critères{% endif %}</div>
-        <form method="get" class="d-flex align-items-center gap-2">
-          {% for k, v in filtres.items() if v and k != 'tri' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
-          <label class="small text-muted" for="tri">Trier par</label>
-          <select class="form-select form-select-sm w-auto" id="tri" name="tri" onchange="this.form.submit()">
-            {% for k, v in [('recent','Plus récentes'),('consultees','Plus consultées'),('telechargees','Plus téléchargées'),('citees','Plus citées'),('titre','Titre')] %}
-              <option value="{{ k }}" {{ 'selected' if filtres.tri == k }}>{{ v }}</option>
-            {% endfor %}
-          </select>
-        </form>
       </div>
-
-      {% if resultats %}
-      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-        {% for r in resultats %}<div class="col">{% include "partials/carte_production.html" %}</div>{% endfor %}
+      {% endif %}
+      {% endfor %}
+      {% if autres %}
+      <div class="dossier">
+        <span class="dossier-num" aria-hidden="true">{{ GROUPES | length + 1 }}</span>
+        <span class="dossier-feuille" aria-hidden="true"><span class="code">SV-2026 · autres</span></span>
+        <div class="dossier-face">
+          <h3 class="dossier-nom">Autres travaux</h3>
+          <div class="dossier-liens">
+            {% for t in autres %}<a href="{{ url_for('catalogue.accueil', type=t.code_type) }}">{{ t.libelle_type }}</a>{% endfor %}
+          </div>
+        </div>
       </div>
-      {% else %}
-      <div class="panneau p-4 text-center text-muted">Aucune production validée ne correspond à ces critères.</div>
       {% endif %}
-
-      {% if nb_pages > 1 %}
-      <nav class="mt-4"><ul class="pagination pagination-sm justify-content-center">
-        {% for n in range(1, nb_pages + 1) %}
-          {% set args = dict(request.args) %}{% set _ = args.update({'page': n}) %}
-          <li class="page-item {{ 'active' if n == page }}"><a class="page-link" href="{{ url_for('catalogue.accueil', **args) }}">{{ n }}</a></li>
-        {% endfor %}
-      </ul></nav>
-      {% endif %}
-    </section>
+    </div>
   </div>
-</div>
+</section>
+
+<section class="section pt-3" aria-labelledby="titre-circuit">
+  <div class="container">
+    <div class="section-tete">
+      <h2 class="section-titre" id="titre-circuit">Pas <span class="serif">à</span> pas</h2>
+      <p class="discret mb-0">Le circuit d'une production, du dépôt à la citation.</p>
+    </div>
+    <ol class="circuit list-unstyled mb-0">
+      {% for petit, grand in [("On commence ici", "Dépôt"), ("Un encadreur relit", "Revue"), ("Feu vert", "Validation"), ("Visible de tous", "Catalogue"), ("On améliore", "Versions"), ("Ça circule", "Citations")] %}
+      <li class="etape"><span class="pastille" aria-hidden="true">{{ loop.index }}</span><small>{{ petit }}</small><strong>{{ grand }}</strong></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% else %}
+<section class="page-tete">
+  <div class="container">
+    <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › {{ 'Recherche filtrée' if filtre_actif else 'Page ' ~ page }}</nav>
+    <h1 class="page-titre">Le <span class="serif">catalogue</span></h1>
+  </div>
+</section>
+{% endif %}
+
+<section class="section{{ ' pt-0' if not accueil_complet }}" id="catalogue" aria-label="Catalogue des productions validées">
+  <div class="container">
+    {% if accueil_complet %}
+    <div class="section-tete">
+      <h2 class="section-titre">Le <span class="serif">catalogue</span></h2>
+      <p class="discret mb-0">Seules les productions validées y figurent{{ ', y compris celles réservées aux personnes connectées' if g.compte }}.</p>
+    </div>
+    {% endif %}
+    <div class="row g-4">
+      <aside class="col-lg-3">
+        <form method="get" class="cadre p-3 filtres" action="{{ url_for('catalogue.accueil') }}#catalogue">
+          <div class="cadre-titre"><span class="souligne">Recherche filtrée</span></div>
+          <div class="mb-2">
+            <label class="form-label" for="q">Mots du titre ou du résumé</label>
+            <input class="form-control form-control-sm" id="q" name="q" value="{{ filtres.q }}" placeholder="ex. chômage, eau, prix">
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="pays">Pays de l'établissement</label>
+            <select class="form-select form-select-sm" id="pays" name="pays">
+              <option value="">Tous</option>
+              {% for x in ref.pays %}<option value="{{ x.code_iso }}" {{ 'selected' if filtres.pays == x.code_iso }}>{{ x.nom_pays }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="pays_etudie">Pays étudié</label>
+            <select class="form-select form-select-sm" id="pays_etudie" name="pays_etudie">
+              <option value="">Tous</option>
+              {% for x in ref.tous_pays %}<option value="{{ x.code_iso }}" {{ 'selected' if filtres.pays_etudie == x.code_iso }}>{{ x.nom_pays }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="etablissement">Établissement</label>
+            <select class="form-select form-select-sm" id="etablissement" name="etablissement">
+              <option value="">Tous</option>
+              {% for x in ref.etablissements %}<option value="{{ x.id_etablissement }}" {{ 'selected' if filtres.etablissement == x.id_etablissement|string }}>{{ x.sigle }} ({{ x.nom_pays }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="domaine">Domaine d'étude</label>
+            <select class="form-select form-select-sm" id="domaine" name="domaine">
+              <option value="">Tous</option>
+              {% for x in ref.domaines %}<option value="{{ x.id_domaine }}" {{ 'selected' if filtres.domaine == x.id_domaine|string }}>{{ '\u00a0\u00a0\u00a0' if x.id_domaine_parent }}{{ x.nom_domaine }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="type">Type de production</label>
+            <select class="form-select form-select-sm" id="type" name="type">
+              <option value="">Tous</option>
+              {% for x in ref.types %}<option value="{{ x.code_type }}" {{ 'selected' if filtres.type == x.code_type }}>{{ x.libelle_type }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="mot_cle">Mot-clé</label>
+            <select class="form-select form-select-sm" id="mot_cle" name="mot_cle">
+              <option value="">Tous</option>
+              {% for x in ref.mots %}<option value="{{ x.libelle }}" {{ 'selected' if filtres.mot_cle == x.libelle }}>{{ x.libelle }} ({{ x.nb }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label" for="langue">Langue</label>
+              <select class="form-select form-select-sm" id="langue" name="langue">
+                <option value="">Toutes</option>
+                {% for k, v in LANGUES.items() %}<option value="{{ k }}" {{ 'selected' if filtres.langue == k }}>{{ v }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="annee">Année</label>
+              <select class="form-select form-select-sm" id="annee" name="annee">
+                <option value="">Toutes</option>
+                {% for a in ref.annees %}<option value="{{ a }}" {{ 'selected' if filtres.annee == a|string }}>{{ a }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <input type="hidden" name="tri" value="{{ filtres.tri }}">
+          <button class="btn btn-encre btn-sm w-100" type="submit">Rechercher <span class="fleche">→</span></button>
+          {% if filtre_actif %}<a class="btn btn-link btn-sm w-100 mt-1" href="{{ url_for('catalogue.accueil') }}">Effacer les filtres</a>{% endif %}
+        </form>
+      </aside>
+
+      <div class="col-lg-9">
+        <div class="barre-resultats">
+          <p class="compte"><strong>{{ total }}</strong> production{{ 's' if total > 1 }} validée{{ 's' if total > 1 }}{% if filtre_actif %} correspondant aux critères{% endif %}</p>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="bascule" role="group" aria-label="Affichage des résultats">
+              <button type="button" data-vue="liste" aria-pressed="true">Liste</button>
+              <button type="button" data-vue="galerie" aria-pressed="false">Galerie</button>
+            </div>
+            <form method="get" class="d-flex align-items-center gap-2" action="#catalogue">
+              {% for k, v in filtres.items() if v and k != 'tri' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+              <label class="small discret" for="tri">Trier par</label>
+              <select class="form-select form-select-sm w-auto" id="tri" name="tri" onchange="this.form.submit()">
+                {% for k, v in [('recent','Plus récentes'),('consultees','Plus consultées'),('telechargees','Plus téléchargées'),('citees','Plus citées'),('titre','Titre')] %}
+                  <option value="{{ k }}" {{ 'selected' if filtres.tri == k }}>{{ v }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </div>
+        </div>
+
+        {% if resultats %}
+        <div id="resultats" class="vue-liste">
+          {% for r in resultats %}{% set n = (page - 1) * config.RESULTATS_PAR_PAGE + loop.index %}{% include "partials/carte_production.html" %}{% endfor %}
+        </div>
+        {% else %}
+        <div class="cadre-doux p-4 text-center discret">Aucune production validée ne correspond à ces critères.</div>
+        {% endif %}
+
+        {% if nb_pages > 1 %}
+        <nav class="mt-4" aria-label="Pages de résultats"><ul class="pagination pagination-sm justify-content-center">
+          {% for num in range(1, nb_pages + 1) %}
+            {% set args = dict(request.args) %}{% set _ = args.update({'page': num}) %}
+            <li class="page-item {{ 'active' if num == page }}"><a class="page-link" href="{{ url_for('catalogue.accueil', **args) }}#catalogue"{{ ' aria-current="page"'|safe if num == page }}>{{ num }}</a></li>
+          {% endfor %}
+        </ul></nav>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Bascule liste / galerie : purement visuelle, mémorisée dans le navigateur.
+  (function () {
+    var zone = document.getElementById('resultats');
+    var boutons = document.querySelectorAll('[data-vue]');
+    if (!zone) return;
+    function appliquer(vue) {
+      zone.className = 'vue-' + vue;
+      boutons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.vue === vue ? 'true' : 'false'); });
+    }
+    var memo = null;
+    try { memo = localStorage.getItem('sv-vue'); } catch (e) {}
+    appliquer(memo === 'galerie' ? 'galerie' : 'liste');
+    boutons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        appliquer(b.dataset.vue);
+        try { localStorage.setItem('sv-vue', b.dataset.vue); } catch (e) {}
+      });
+    });
+  })();
+</script>
 {% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block contenu %}
+<div class="container">
+  <section class="page-tete">
+    <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › Connexion</nav>
+    <h1 class="page-titre">Se <span class="serif">connecter</span></h1>
+    <p class="chapeau mb-0">Le compte sert à déposer un travail, à le valider et à lire les productions internes. Le catalogue public se consulte sans compte.</p>
+  </section>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <form method="post" class="cadre etape-form">
+        <input type="hidden" name="jeton" value="{{ jeton() }}">
+        <input type="hidden" name="suivant" value="{{ suivant or '' }}">
+        <div class="mb-3">
+          <label class="form-label" for="email">Adresse électronique</label>
+          <input class="form-control" type="email" id="email" name="email" required autocomplete="username" value="{{ request.form.email }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="mot_de_passe">Mot de passe</label>
+          <input class="form-control" type="password" id="mot_de_passe" name="mot_de_passe" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-encre w-100" type="submit">Se connecter <span class="fleche">→</span></button>
+      </form>
+    </div>
+    <div class="col-lg-7">
+      <section class="cadre bloc">
+        <h2 class="cadre-titre"><span class="souligne">Pas encore de compte</span></h2>
+        <p class="mb-3">Un étudiant crée son compte lui-même en deux minutes. Les encadreurs reçoivent le leur de l'administrateur, car ils ont le pouvoir de valider.</p>
+        <a class="btn btn-trait" href="{{ url_for('compte.inscription') }}">Créer un compte étudiant <span class="fleche">→</span></a>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

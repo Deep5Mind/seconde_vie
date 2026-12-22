@@ -65,7 +65,7 @@ def executer(sql, params=None):
 
 @contextmanager
 def transaction():
-    """Bloc transactionnel : COMMIT si tout passe, ROLLBACK à la première erreur.
+    """Transaction : COMMIT si tout passe, ROLLBACK à la première erreur.
 
         with transaction() as cur:
             cur.execute(...)

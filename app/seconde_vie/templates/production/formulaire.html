@@ -3,13 +3,17 @@
 {% block contenu %}
 {% set s = saisie or {} %}
 <div class="container">
-  <h1 class="h4 fw-bold text-sv mb-1">Déposer une production</h1>
-  <p class="text-muted small mb-4">La production est enregistrée au statut « soumise » avec sa version v1.0. Elle rejoint le catalogue public après validation par un encadreur.</p>
+  <section class="page-tete">
+    <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › Dépôt</nav>
+    <h1 class="page-titre">Déposer une <span class="serif">production</span></h1>
+    <p class="chapeau mb-0">La production est enregistrée au statut « soumise » avec sa version v1.0. Elle est publiée après la décision de l'encadreur ou, pour un projet personnel, de l'administrateur.</p>
+  </section>
 
   <form method="post" enctype="multipart/form-data" class="row g-4">
+    <input type="hidden" name="jeton" value="{{ jeton() }}">
     <div class="col-lg-8">
-      <div class="panneau p-4 mb-4">
-        <div class="panneau-titre mb-3">1. Notice descriptive</div>
+      <fieldset class="cadre etape-form">
+        <legend class="cadre-titre"><span class="pastille">1</span> Notice descriptive</legend>
         <div class="mb-3">
           <label class="form-label" for="titre">Titre *</label>
           <input class="form-control" id="titre" name="titre" required minlength="10" maxlength="255" value="{{ s.titre }}">
@@ -70,13 +74,13 @@
             <div class="aide">Ctrl + clic pour en choisir plusieurs.</div>
           </div>
         </div>
-      </div>
+      </fieldset>
 
-      <div class="panneau p-4 mb-4">
-        <div class="panneau-titre mb-3">2. Document et ressources</div>
+      <fieldset class="cadre etape-form">
+        <legend class="cadre-titre"><span class="pastille">2</span> Document et ressources</legend>
         <div class="row g-3 mb-3">
           <div class="col-md-6">
-            <label class="form-label" for="fichier_pdf">Fichier PDF (v1.0)</label>
+            <label class="form-label" for="fichier_pdf">Fichier PDF (v1.0, 10 Mo au plus)</label>
             <input class="form-control" type="file" id="fichier_pdf" name="fichier_pdf" accept="application/pdf">
           </div>
           <div class="col-md-6">
@@ -100,29 +104,26 @@
           <div class="col-md-5"><input class="form-control form-control-sm" name="ressource_url_{{ k }}" placeholder="https://github.com/..." aria-label="Adresse {{ k }}"></div>
         </div>
         {% endfor %}
-      </div>
+      </fieldset>
     </div>
 
     <div class="col-lg-4">
-      <div class="panneau p-4 mb-4">
-        <div class="panneau-titre mb-3">3. Auteurs et encadrement</div>
+      <fieldset class="cadre etape-form">
+        <legend class="cadre-titre"><span class="pastille">3</span> Auteurs et encadrement</legend>
         <div class="mb-3">
-          <label class="form-label" for="id_auteur">Auteur principal (déposant) *</label>
-          <select class="form-select" id="id_auteur" name="id_auteur" required>
-            <option value="">Choisir</option>
-            {% for e in ref.etudiants %}<option value="{{ e.id_etudiant }}" {{ 'selected' if s.id_auteur == e.id_etudiant|string }}>{{ e.nom }} {{ e.prenom }} ({{ e.sigle }})</option>{% endfor %}
-          </select>
+          <span class="form-label d-block">Auteur principal (déposant)</span>
+          <strong>{{ g.compte.prenom }} {{ g.compte.nom }}</strong>
         </div>
         <div class="mb-3">
           <label class="form-label" for="coauteurs">Coauteurs</label>
           <select class="form-select" id="coauteurs" name="coauteurs" multiple size="5">
-            {% for e in ref.etudiants %}<option value="{{ e.id_etudiant }}">{{ e.nom }} {{ e.prenom }} ({{ e.sigle }})</option>{% endfor %}
+            {% for e in ref.etudiants if e.id_etudiant != g.compte.id_etudiant %}<option value="{{ e.id_etudiant }}">{{ e.nom }} {{ e.prenom }} ({{ e.sigle }})</option>{% endfor %}
           </select>
         </div>
         <div class="mb-3">
           <label class="form-label" for="id_encadreur">Encadreur</label>
           <select class="form-select" id="id_encadreur" name="id_encadreur">
-            <option value="">Aucun pour l'instant</option>
+            <option value="">Aucun (projet personnel)</option>
             {% for e in ref.encadreurs %}<option value="{{ e.id_encadreur }}" {{ 'selected' if s.id_encadreur == e.id_encadreur|string }}>{{ e.titre }} {{ e.nom }} {{ e.prenom }} ({{ e.rattachement }})</option>{% endfor %}
           </select>
         </div>
@@ -131,10 +132,17 @@
           <select class="form-select" id="role_encadrant" name="role_encadrant">
             {% for k, v in ref.roles.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
           </select>
-          <div class="aide">Seul un encadreur de la production pourra la valider (RG-14).</div>
+          <div class="aide">Lui seul pourra valider la production (RG-14). Sans encadreur, c'est l'administrateur.</div>
         </div>
-        <button class="btn btn-sv w-100" type="submit"><i class="bi bi-cloud-arrow-up"></i> Enregistrer le dépôt</button>
-      </div>
+        <div class="mb-3">
+          <label class="form-label" for="niveau_acces">Niveau d'accès</label>
+          <select class="form-select" id="niveau_acces" name="niveau_acces">
+            {% for k, v in NIVEAUX_ACCES.items() %}<option value="{{ k }}" {{ 'selected' if (s.niveau_acces or 'public') == k }}>{{ v }} : {{ AIDE_ACCES[k] }}</option>{% endfor %}
+          </select>
+          <div class="aide">Vous pourrez le changer à tout moment.</div>
+        </div>
+        <button class="btn btn-encre w-100" type="submit">Enregistrer le dépôt <span class="fleche">→</span></button>
+      </fieldset>
     </div>
   </form>
 </div>

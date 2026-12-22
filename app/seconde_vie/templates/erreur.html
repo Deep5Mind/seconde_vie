@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block titre %}Erreur {{ code }}{% endblock %}
 {% block contenu %}
-<div class="container py-5 text-center">
-  <div class="display-5 fw-bold text-sv">{{ code }}</div>
-  <p class="lead">{{ message }}</p>
-  <a class="btn btn-sv" href="{{ url_for('catalogue.accueil') }}">Retour au catalogue</a>
+<div class="container py-5">
+  <div class="erreur-code">{{ code }}</div>
+  <p class="intro-accroche mt-3">{{ message }}</p>
+  <a class="btn btn-encre" href="{{ url_for('catalogue.accueil') }}">Retour au catalogue <span class="fleche">→</span></a>
 </div>
 {% endblock %}

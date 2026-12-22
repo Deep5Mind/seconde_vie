@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}Accès restreint{% endblock %}
+{% block contenu %}
+<div class="container">
+  <section class="page-tete pb-3">
+    <nav aria-label="fil d'Ariane" class="fil"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › <span>{{ p.code_production }}</span></nav>
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      <span class="fiche-type">{{ p.libelle_type }}</span>
+      <span class="acces acces-{{ p.niveau_acces }}">Accès {{ NIVEAUX_ACCES[p.niveau_acces] | lower }}</span>
+      <span class="code">{{ p.code_production }}</span>
+    </div>
+    <h1 class="notice-titre">{{ p.titre }}</h1>
+    <p class="mb-0">{% for a in auteurs %}{{ a.prenom }} {{ a.nom }}{{ ', ' if not loop.last }}{% endfor %} · {{ p.sigle_etablissement }}, {{ p.date_publication.year }}</p>
+  </section>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="cadre bloc">
+        <h2 class="cadre-titre"><span class="souligne">Accès restreint</span></h2>
+        {% if p.niveau_acces == 'interne' %}
+        <p>Les auteurs réservent ce travail aux personnes qui ont un compte sur Seconde Vie.</p>
+        <a class="btn btn-encre" href="{{ url_for('compte.connexion', suivant=request.path) }}">Se connecter <span class="fleche">→</span></a>
+        {% else %}
+        <p class="mb-0">Ce travail est archivé, mais seuls ses auteurs, leurs encadreurs et l'administrateur peuvent le lire. Vous pouvez écrire aux auteurs pour en savoir plus.</p>
+        {% endif %}
+      </section>
+    </div>
+    <div class="col-lg-5">{% include "partials/message.html" %}</div>
+  </div>
+</div>
+{% endblock %}

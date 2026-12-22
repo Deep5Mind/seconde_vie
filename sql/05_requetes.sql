@@ -2,9 +2,9 @@
 --  SECONDE VIE : requêtes utiles pour l'équipe de développement
 -- ---------------------------------------------------------------------
 --  Équipe      : Groupe 6 (groupe6), ISE 2, ENSAE Dakar, 2026-2027
---  Fichier     : sql/queries.sql (à exécuter après schema.sql et seed.sql)
+--  Fichier     : sql/05_requetes.sql (base déjà créée et remplie)
 --  SGBD cible  : MariaDB 10.4 (XAMPP)
---  Lancement   : mysql -u <utilisateur> -p --table < sql/queries.sql
+--  Lancement   : mysql -u <utilisateur> -p --table seconde_vie -e "SOURCE 05_requetes.sql"
 --
 --  Les paramètres sont passés par des variables de session (@...) : on
 --  les modifie en tête de chaque requête pour tester d'autres cas. Une
@@ -22,7 +22,6 @@
 -- =====================================================================
 
 SET NAMES utf8mb4;
-USE seconde_vie;
 
 
 -- =====================================================================
@@ -31,7 +30,8 @@ USE seconde_vie;
 
 -- Q1.1 Recherche combinée : pays de l'établissement, établissement,
 -- domaine (sous-domaines compris), type, mot-clé, pays étudié et texte
--- libre. Seules les productions validées sont visibles (vue publique).
+-- libre. Seules les productions validées et publiques sont visibles ; pour
+-- une personne connectée, remplacer la vue par v_catalogue_interne.
 SET @code_pays        = 'SN';     -- pays de l'établissement (ISO), NULL = tous
 SET @id_etablissement = NULL;     -- ex. 1 pour l'ENSAE
 SET @id_domaine       = 1;        -- 1 = Économie, avec tous ses sous-domaines
@@ -80,6 +80,7 @@ SELECT p.code_production,
        ROUND(MATCH (p.titre, p.resume) AGAINST (@texte IN NATURAL LANGUAGE MODE), 3) AS pertinence
   FROM production p
  WHERE p.statut_validation = 'validee'
+   AND p.niveau_acces = 'public'
    AND MATCH (p.titre, p.resume) AGAINST (@texte IN NATURAL LANGUAGE MODE)
  ORDER BY pertinence DESC;
 
@@ -94,6 +95,7 @@ SELECT p.code_production, p.titre, e.sigle AS etablissement, pe.nom_pays AS pays
   JOIN pays pe                    ON pe.id_pays = e.id_pays
  WHERE pc.code_iso = @code_pays_etudie
    AND p.statut_validation = 'validee'
+   AND p.niveau_acces = 'public'
  ORDER BY p.date_publication;
 
 
@@ -105,7 +107,7 @@ SET @id_production = 1;
 
 -- Q2.1 Notice descriptive, version courante et indicateurs de visibilité.
 SELECT p.code_production, p.titre, p.resume, p.date_publication, p.langue, p.licence,
-       p.statut_validation, t.libelle_type, d.nom_domaine,
+       p.statut_validation, p.niveau_acces, t.libelle_type, d.nom_domaine,
        e.nom_etablissement, pa.nom_pays,
        pr.nom_projet,
        CONCAT(en.titre, ' ', en.prenom, ' ', en.nom) AS validateur, p.date_validation,
@@ -277,6 +279,7 @@ SELECT p.code_production, p.titre, COUNT(*) AS consultations_90j
   FROM interaction i
   JOIN production p ON p.id_production = i.id_production
  WHERE i.type_interaction = 'consultation'
+   AND p.niveau_acces = 'public'
    AND i.date_interaction >= DATE_SUB(CURDATE(), INTERVAL 90 DAY)
  GROUP BY p.id_production, p.code_production, p.titre
  ORDER BY consultations_90j DESC
@@ -423,10 +426,11 @@ ROLLBACK;
 -- Q6.3 Incrémentation du compteur de consultations : on enregistre un
 -- événement dans le journal, et le compteur de la vue
 -- v_visibilite_production augmente de 1. Aucune valeur n'est écrasée.
+-- id_compte reste vide pour un visiteur non connecté.
 START TRANSACTION;
 SELECT nb_consultations AS avant FROM v_visibilite_production WHERE id_production = 1;
-INSERT INTO interaction (type_interaction, code_pays_visiteur, id_production)
-VALUES ('consultation', 'SN', 1);
+INSERT INTO interaction (type_interaction, code_pays_visiteur, id_production, id_compte)
+VALUES ('consultation', 'SN', 1, 2);
 SELECT nb_consultations AS apres FROM v_visibilite_production WHERE id_production = 1;
 ROLLBACK;
 
@@ -480,12 +484,14 @@ SELECT 'Q7.3 validee sans version', COUNT(*)
  WHERE p.statut_validation = 'validee'
    AND NOT EXISTS (SELECT 1 FROM version_production v WHERE v.id_production = p.id_production)
 UNION ALL
--- Q7.4 Validateurs qui n'encadrent pas la production validée.
-SELECT 'Q7.4 validateur non encadrant', COUNT(*)
+-- Q7.4 Validateurs qui n'encadrent pas la production et ne sont pas administrateurs.
+SELECT 'Q7.4 validateur non habilite', COUNT(*)
   FROM production p
  WHERE p.id_validateur IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM encadrement e
                     WHERE e.id_production = p.id_production AND e.id_encadreur = p.id_validateur)
+   AND NOT EXISTS (SELECT 1 FROM compte c
+                    WHERE c.id_encadreur = p.id_validateur AND c.est_admin = 1)
 UNION ALL
 -- Q7.5 Interactions sur une production non validée (non publique).
 SELECT 'Q7.5 interaction hors catalogue', COUNT(*)
@@ -499,4 +505,4 @@ SELECT 'Q7.6 telechargement anterieur au depot', COUNT(*)
   JOIN version_production v ON v.id_version = i.id_version
  WHERE i.date_interaction < v.date_depot;
 
--- Fin de queries.sql
+-- Fin de 05_requetes.sql

@@ -42,6 +42,18 @@ TYPES_RESSOURCE = {
     "autre": "Autre ressource",
 }
 
+NIVEAUX_ACCES = {
+    "public": "Public",
+    "interne": "Interne",
+    "restreint": "Restreint",
+}
+
+AIDE_ACCES = {
+    "public": "tout le monde lit et télécharge",
+    "interne": "seules les personnes connectées lisent et téléchargent",
+    "restreint": "seuls les auteurs, leurs encadreurs et l'administrateur lisent et téléchargent",
+}
+
 LANGUES = {"fr": "Français", "en": "Anglais", "pt": "Portugais", "ar": "Arabe", "es": "Espagnol", "sw": "Swahili"}
 
 LICENCES = ["CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-NC-4.0", "CC0-1.0", "MIT", "GPL-3.0", "tous_droits_reserves"]

@@ -1,4 +1,4 @@
-"""Mini tableau de bord (requêtes Q4 et Q5 de queries.sql)."""
+"""Mini tableau de bord (requêtes Q4 et Q5 de 05_requetes.sql)."""
 from ..db import lire_tout, lire_un
 
 

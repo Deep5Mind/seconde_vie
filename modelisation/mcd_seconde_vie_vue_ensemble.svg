@@ -1,218 +1,254 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1240" viewBox="0 0 1960 1240" font-family="Arial">
-<rect width="1960" height="1240" fill="white"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="568.5,60.0 357.0,60.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="711.5,60.0 905.0,60.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="270.0,214.4 270.0,311.9"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="270.0,175.6 270.0,78.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="865.1,161.5 933.2,78.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="828.2,197.5 722.6,281.9"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1000.0,349.4 1000.0,530.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1000.0,310.6 1000.0,78.1"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="808.8,458.8 880.0,530.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="777.7,420.9 711.6,318.1"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="411.2,488.9 470.0,588.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="383.0,451.7 286.8,348.1"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="318.5,561.9 405.0,600.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="249.8,527.1 150.4,468.1"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="338.8,690.4 405.0,640.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="224.6,712.1 191.5,708.6"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="310.1,867.6 200.7,932.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="349.7,830.8 440.0,652.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="654.5,620.0 595.0,620.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="815.5,620.0 830.0,620.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1315.4,112.7 1455.5,151.9"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1215.5,91.9 1095.0,74.1"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1286.6,360.2 1497.8,188.1"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1215.4,420.3 1090.0,530.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1401.7,464.2 1170.0,550.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1447.5,430.8 1541.9,188.1"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1422.2,564.7 1170.0,585.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1505.2,542.4 1784.1,348.1"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1422.7,645.4 1170.0,625.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1511.5,633.6 1713.0,528.5"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1798.9,645.7 1737.2,538.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1821.1,645.7 1882.8,538.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1437.9,755.8 1170.0,665.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1539.5,775.4 1698.0,789.8"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1453.2,882.9 1170.0,702.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1527.1,910.7 1750.5,961.5"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1531.2,1075.5 1750.4,1142.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1462.1,1041.0 1150.0,710.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="838.5,879.2 747.0,1032.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="855.2,840.6 890.0,710.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="593.3,869.4 620.8,1032.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="585.1,830.7 540.0,652.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1000.0,919.4 1000.0,1162.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="999.0,880.6 990.0,710.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="892.9,1166.2 921.0,1169.8"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="825.5,1142.1 744.6,1068.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1150.6,968.8 1259.8,1162.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1132.8,930.9 1050.0,710.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1305.9,1009.4 1273.8,1162.0"/>
-<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1296.1,971.0 1105.0,710.0"/>
-<ellipse cx="640" cy="60" rx="71.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="640" y="64.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">RATTACHER</text>
-<ellipse cx="270" cy="195" rx="66.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="270" y="199.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">PROPOSER</text>
-<ellipse cx="850" cy="180" rx="50.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="850" y="184.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">SITUER</text>
-<ellipse cx="1000" cy="330" rx="61.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1000" y="334.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">REALISER</text>
-<ellipse cx="790" cy="440" rx="76.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="790" y="444.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">PORTER_SUR</text>
-<ellipse cx="400" cy="470" rx="50.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="400" y="474.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">SUIVRE</text>
-<ellipse cx="280" cy="545" rx="79.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="280" y="549.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">ETRE_INSCRIT</text>
-<ellipse cx="300" cy="720" rx="77.5" ry="34.2" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="300" y="715.0" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">POSSEDER</text>
-<line x1="251.9" y1="721.1" x2="348.1" y2="721.1" stroke="#113E7D" stroke-width="0.8"/>
-<text x="300" y="737.1" font-size="14.5" fill="#222" text-anchor="middle">niveau_maitrise</text>
-<ellipse cx="340" cy="850" rx="70.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="340" y="854.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">PRESENTER</text>
-<ellipse cx="735" cy="620" rx="80.5" ry="44.0" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="735" y="605.2" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">CONTRIBUER</text>
-<line x1="685.1" y1="611.3" x2="784.9" y2="611.3" stroke="#113E7D" stroke-width="0.8"/>
-<text x="735" y="627.4" font-size="14.5" fill="#222" text-anchor="middle">role_auteur</text>
-<text x="735" y="646.9" font-size="14.5" fill="#222" text-anchor="middle">ordre_auteur</text>
-<ellipse cx="1270" cy="100" rx="60.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1270" y="104.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">EXERCER</text>
-<ellipse cx="1250" cy="390" rx="74.5" ry="34.2" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1250" y="385.0" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">ENCADRER</text>
-<line x1="1203.8" y1="391.1" x2="1296.2" y2="391.1" stroke="#113E7D" stroke-width="0.8"/>
-<text x="1250" y="407.1" font-size="14.5" fill="#222" text-anchor="middle">role_encadrant</text>
-<ellipse cx="1440" cy="450" rx="56.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1440" y="454.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">VALIDER</text>
-<ellipse cx="1480" cy="560" rx="59.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1480" y="564.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">CLASSER</text>
-<ellipse cx="1480" cy="650" rx="59.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1480" y="654.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">RELEVER</text>
-<ellipse cx="1810" cy="665" rx="101.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1810" y="669.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">SOUS_DOMAINE_DE</text>
-<ellipse cx="1480" cy="770" rx="62.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1480" y="774.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">INTEGRER</text>
-<ellipse cx="1480" cy="900" rx="56.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1480" y="904.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">INDEXER</text>
-<ellipse cx="1480" cy="1060" rx="85.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1480" y="1064.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">ACCOMPAGNER</text>
-<ellipse cx="850" cy="860" rx="72.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="850" y="864.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">COMPORTER</text>
-<ellipse cx="590" cy="850" rx="60.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="590" y="854.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">DEPOSER</text>
-<ellipse cx="1000" cy="900" rx="73.0" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1000" y="904.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">CONCERNER</text>
-<ellipse cx="845" cy="1160" rx="50.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="845" y="1164.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">CIBLER</text>
-<ellipse cx="1140" cy="950" rx="44.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1140" y="954.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">CITER</text>
-<ellipse cx="1310" cy="990" rx="70.5" ry="19.4" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
-<text x="1310" y="994.8" font-size="16" font-weight="bold" fill="#113E7D" text-anchor="middle">ETRE_CITEE</text>
-<rect x="183.0" y="42.0" width="174.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="183.0" y="42.0" width="174.0" height="36.1" fill="#113E7D"/>
-<text x="270" y="66.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">DEPARTEMENT</text>
-<rect x="905.0" y="42.0" width="190.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="905.0" y="42.0" width="190.0" height="36.1" fill="#113E7D"/>
-<text x="1000" y="66.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">ETABLISSEMENT</text>
-<rect x="660.5" y="281.9" width="79.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="660.5" y="281.9" width="79.0" height="36.1" fill="#113E7D"/>
-<text x="700" y="306.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">PAYS</text>
-<rect x="220.0" y="311.9" width="100.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="220.0" y="311.9" width="100.0" height="36.1" fill="#113E7D"/>
-<text x="270" y="336.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">FILIERE</text>
-<rect x="830.0" y="530.0" width="340.0" height="180.0" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="830.0" y="530.0" width="340.0" height="180.0" fill="#113E7D"/>
-<text x="1000" y="626.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">PRODUCTION</text>
-<rect x="405.0" y="588.0" width="190.0" height="64.0" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="405.0" y="588.0" width="190.0" height="64.0" fill="#113E7D"/>
-<text x="500" y="626.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">ETUDIANT</text>
-<rect x="32.0" y="431.9" width="176.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="32.0" y="431.9" width="176.0" height="36.1" fill="#113E7D"/>
-<text x="120" y="456.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">NIVEAU_ETUDE</text>
-<rect x="28.5" y="682.0" width="163.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="28.5" y="682.0" width="163.0" height="36.1" fill="#113E7D"/>
-<text x="110" y="706.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">COMPETENCE</text>
-<rect x="73.0" y="932.0" width="194.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="73.0" y="932.0" width="194.0" height="36.1" fill="#113E7D"/>
-<text x="170" y="956.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">LIEN_PORTFOLIO</text>
-<rect x="1445.0" y="151.9" width="150.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="1445.0" y="151.9" width="150.0" height="36.1" fill="#113E7D"/>
-<text x="1520" y="176.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">ENCADREUR</text>
-<rect x="1701.0" y="311.9" width="218.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="1701.0" y="311.9" width="218.0" height="36.1" fill="#113E7D"/>
-<text x="1810" y="336.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">TYPE_PRODUCTION</text>
-<rect x="1713.0" y="501.9" width="194.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="1713.0" y="501.9" width="194.0" height="36.1" fill="#113E7D"/>
-<text x="1810" y="526.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">DOMAINE_ETUDE</text>
-<rect x="1698.0" y="782.0" width="224.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="1698.0" y="782.0" width="224.0" height="36.1" fill="#113E7D"/>
-<text x="1810" y="806.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">PROJET_COLLECTIF</text>
-<rect x="1750.5" y="957.0" width="119.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="1750.5" y="957.0" width="119.0" height="36.1" fill="#113E7D"/>
-<text x="1810" y="981.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">MOT_CLE</text>
-<rect x="1735.5" y="1142.0" width="149.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="1735.5" y="1142.0" width="149.0" height="36.1" fill="#113E7D"/>
-<text x="1810" y="1166.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">RESSOURCE</text>
-<rect x="563.0" y="1032.0" width="254.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="563.0" y="1032.0" width="254.0" height="36.1" fill="#113E7D"/>
-<text x="690" y="1056.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">VERSION_PRODUCTION</text>
-<rect x="921.0" y="1162.0" width="158.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="921.0" y="1162.0" width="158.0" height="36.1" fill="#113E7D"/>
-<text x="1000" y="1186.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">INTERACTION</text>
-<rect x="1211.5" y="1162.0" width="117.0" height="36.1" fill="white" stroke="#113E7D" stroke-width="1.6"/>
-<rect x="1211.5" y="1162.0" width="117.0" height="36.1" fill="#113E7D"/>
-<text x="1270" y="1186.8" font-size="19" font-weight="bold" fill="white" text-anchor="middle">CITATION</text>
-<text x="381.0" y="77.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="881.0" y="53.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="282.0" y="293.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="258.0" y="107.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="908.8" y="94.7" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="733.8" y="263.2" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="988.0" y="511.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="988.0" y="107.7" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="854.5" y="527.1" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="734.7" y="337.3" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="468.1" y="566.8" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="294.3" y="379.4" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="378.2" y="606.9" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="164.9" y="496.2" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="378.6" y="650.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="216.6" y="704.8" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="213.3" y="911.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="418.5" y="673.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="619.0" y="613.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="806.0" y="637.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,n</text>
-<text x="1435.7" y="139.5" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
-<text x="1117.0" y="95.1" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1471.7" y="199.5" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1116.0" y="528.8" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1188.3" y="536.0" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
-<text x="1544.4" y="220.4" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1194.9" y="600.6" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="1757.6" y="357.5" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1193.0" y="644.5" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="1697.3" y="555.9" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1754.7" y="604.3" font-size="14.4" font-style="italic" fill="#113E7D" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">sous-domaine</text>
-<text x="1737.0" y="571.4" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
-<text x="1865.3" y="604.3" font-size="14.4" font-style="italic" fill="#113E7D" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">parent</text>
-<text x="1883.0" y="571.4" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1196.6" y="666.9" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
-<text x="1675.2" y="781.3" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1196.7" y="710.4" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1729.8" y="950.1" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1724.0" y="1152.1" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="1157.7" y="741.3" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="769.7" y="1023.1" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="872.2" y="735.7" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="605.0" y="1015.9" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="534.2" y="683.8" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1012.0" y="1143.5" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="979.3" y="740.2" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="895.7" y="1184.2" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
-<text x="770.4" y="1081.0" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1258.4" y="1140.8" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
-<text x="1103.8" y="820.6" font-size="14.4" font-style="italic" fill="#113E7D" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">citante</text>
-<text x="1069.7" y="733.9" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
-<text x="1290.5" y="1146.5" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
-<text x="1211.2" y="837.5" font-size="14.4" font-style="italic" fill="#113E7D" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">citée</text>
-<text x="1128.9" y="727.9" font-size="16" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1990" height="1440" viewBox="0 0 1990 1440" font-family="Arial">
+<rect width="1990" height="1440" fill="white"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="555.0,60.0 378.5,60.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="725.0,60.0 881.0,60.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="270.0,217.3 270.0,306.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="270.0,172.7 270.0,83.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="867.4,158.7 928.6,83.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="824.8,200.1 729.7,276.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1000.0,352.3 1000.0,530.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1000.0,307.7 1000.0,83.7"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="811.7,461.7 880.0,530.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="775.8,417.9 715.3,323.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="406.6,492.2 435.0,588.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="380.4,448.9 292.1,353.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="314.1,565.9 370.0,600.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="245.0,524.2 160.0,473.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="287.5,690.1 370.0,640.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="186.6,755.1 97.5,816.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="306.2,911.0 202.7,986.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="341.5,867.7 405.0,652.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="602.5,620.0 560.0,620.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="793.5,620.0 850.0,620.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1322.8,114.8 1435.2,146.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1206.1,90.5 1119.0,77.6"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1292.2,355.6 1490.9,193.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1210.0,425.0 1090.0,530.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1393.8,465.9 1150.0,550.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1448.6,427.9 1539.7,193.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1411.9,565.2 1150.0,585.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1509.1,539.7 1775.9,353.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1412.4,644.9 1150.0,625.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1514.7,630.7 1688.5,533.9"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1797.3,642.8 1740.4,543.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1822.7,642.8 1879.6,543.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1430.8,753.3 1150.0,658.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1550.9,776.4 1670.5,787.3"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1442.9,846.5 1150.0,700.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1527.2,880.7 1738.8,951.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1668.1,1086.5 1778.9,1171.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1609.9,1043.6 1140.0,710.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="836.8,882.1 750.4,1026.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="855.9,837.7 890.0,710.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="578.2,872.3 599.9,1026.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="568.8,827.8 520.0,652.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1000.0,922.3 1000.0,1156.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="998.8,877.7 990.0,710.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="803.3,1168.4 902.0,1174.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="739.0,1142.8 720.2,1073.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1138.6,971.5 1255.0,1156.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1116.7,928.0 1035.0,710.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1274.3,1042.3 1270.7,1156.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1260.8,998.0 1075.0,710.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1463.5,1092.0 1515.4,1176.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1429.9,1048.4 1115.0,710.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1341.2,1273.9 1469.3,1223.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1255.9,1305.0 1066.5,1369.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1000.0,1262.7 1000.0,1203.8"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1000.0,1307.3 1000.0,1361.2"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="521.2,1246.9 933.5,1371.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="465.2,1207.7 470.0,652.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1524.0,1385.0 1066.5,1385.0"/>
+<polyline fill="none" stroke="#113E7D" stroke-width="1.5" points="1676.0,1385.0 1955.0,1385.0 1955.0,170.0 1613.0,170.0"/>
+<ellipse cx="640" cy="60" rx="85.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="640" y="66.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">RATTACHER</text>
+<ellipse cx="270" cy="195" rx="79.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="270" y="201.2" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">PROPOSER</text>
+<ellipse cx="850" cy="180" rx="58.5" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="850" y="186.2" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">SITUER</text>
+<ellipse cx="1000" cy="330" rx="73.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1000" y="336.2" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">REALISER</text>
+<ellipse cx="790" cy="440" rx="91.5" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="790" y="446.2" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">PORTER_SUR</text>
+<ellipse cx="400" cy="470" rx="59.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="400" y="476.2" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">SUIVRE</text>
+<ellipse cx="280" cy="545" rx="96.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="280" y="551.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">ETRE_INSCRIT</text>
+<ellipse cx="235" cy="722" rx="89.0" ry="39.5" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="235" y="716.0" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">POSSEDER</text>
+<line x1="179.8" y1="723.8" x2="290.2" y2="723.8" stroke="#113E7D" stroke-width="0.8"/>
+<text x="235" y="743.7" font-size="18" fill="#222" text-anchor="middle">niveau_maitrise</text>
+<ellipse cx="335" cy="890" rx="84.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="335" y="896.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">PRESENTER</text>
+<ellipse cx="698" cy="620" rx="95.5" ry="51.6" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="698" y="601.9" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">CONTRIBUER</text>
+<line x1="638.8" y1="609.6" x2="757.2" y2="609.6" stroke="#113E7D" stroke-width="0.8"/>
+<text x="698" y="629.6" font-size="18" fill="#222" text-anchor="middle">role_auteur</text>
+<text x="698" y="653.9" font-size="18" fill="#222" text-anchor="middle">ordre_auteur</text>
+<ellipse cx="1270" cy="100" rx="70.5" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1270" y="106.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">EXERCER</text>
+<ellipse cx="1250" cy="390" rx="86.0" ry="39.5" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1250" y="384.0" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">ENCADRER</text>
+<line x1="1196.7" y1="391.8" x2="1303.3" y2="391.8" stroke="#113E7D" stroke-width="0.8"/>
+<text x="1250" y="411.7" font-size="18" fill="#222" text-anchor="middle">role_encadrant</text>
+<ellipse cx="1440" cy="450" rx="66.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1440" y="456.2" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">VALIDER</text>
+<ellipse cx="1480" cy="560" rx="70.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1480" y="566.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">CLASSER</text>
+<ellipse cx="1480" cy="650" rx="69.5" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1480" y="656.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">RELEVER</text>
+<ellipse cx="1810" cy="665" rx="125.5" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1810" y="671.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">SOUS_DOMAINE_DE</text>
+<ellipse cx="1480" cy="770" rx="74.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1480" y="776.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">INTEGRER</text>
+<ellipse cx="1480" cy="865" rx="66.5" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1480" y="871.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">INDEXER</text>
+<ellipse cx="1640" cy="1065" rx="104.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1640" y="1071.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">ACCOMPAGNER</text>
+<ellipse cx="850" cy="860" rx="88.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="850" y="866.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">COMPORTER</text>
+<ellipse cx="575" cy="850" rx="71.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="575" y="856.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">DEPOSER</text>
+<ellipse cx="1000" cy="900" rx="87.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1000" y="906.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">CONCERNER</text>
+<ellipse cx="745" cy="1165" rx="59.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="745" y="1171.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">CIBLER</text>
+<ellipse cx="1125" cy="950" rx="51.5" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1125" y="956.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">CITER</text>
+<ellipse cx="1275" cy="1020" rx="85.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1275" y="1026.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">ETRE_CITEE</text>
+<ellipse cx="1450" cy="1070" rx="78.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1450" y="1076.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">ADRESSER</text>
+<ellipse cx="1300" cy="1290" rx="59.5" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1300" y="1296.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">ECRIRE</text>
+<ellipse cx="1000" cy="1285" rx="83.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1000" y="1291.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">EFFECTUER</text>
+<ellipse cx="465" cy="1230" rx="86.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="465" y="1236.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">CONNECTER</text>
+<ellipse cx="1600" cy="1385" rx="76.0" ry="22.3" fill="#EEF3FA" stroke="#113E7D" stroke-width="1.5"/>
+<text x="1600" y="1391.1" font-size="20.5" font-weight="bold" fill="#113E7D" text-anchor="middle">HABILITER</text>
+<rect x="161.5" y="36.2" width="217.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="161.5" y="36.2" width="217.0" height="47.5" fill="#113E7D"/>
+<text x="270" y="69.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">DEPARTEMENT</text>
+<rect x="881.0" y="36.2" width="238.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="881.0" y="36.2" width="238.0" height="47.5" fill="#113E7D"/>
+<text x="1000" y="69.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">ETABLISSEMENT</text>
+<rect x="652.5" y="276.2" width="94.9" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="652.5" y="276.2" width="94.9" height="47.5" fill="#113E7D"/>
+<text x="700" y="309.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">PAYS</text>
+<rect x="209.0" y="306.2" width="122.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="209.0" y="306.2" width="122.0" height="47.5" fill="#113E7D"/>
+<text x="270" y="339.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">FILIERE</text>
+<rect x="850.0" y="530.0" width="300.0" height="180.0" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="850.0" y="530.0" width="300.0" height="180.0" fill="#113E7D"/>
+<text x="1000" y="629.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">PRODUCTION</text>
+<rect x="370.0" y="588.0" width="190.0" height="64.0" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="370.0" y="588.0" width="190.0" height="64.0" fill="#113E7D"/>
+<text x="465" y="629.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">ETUDIANT</text>
+<rect x="10.0" y="426.2" width="220.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="10.0" y="426.2" width="220.0" height="47.5" fill="#113E7D"/>
+<text x="120" y="459.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">NIVEAU_ETUDE</text>
+<rect x="10.5" y="816.2" width="203.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="10.5" y="816.2" width="203.0" height="47.5" fill="#113E7D"/>
+<text x="112" y="849.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">COMPETENCE</text>
+<rect x="49.5" y="986.2" width="241.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="49.5" y="986.2" width="241.0" height="47.5" fill="#113E7D"/>
+<text x="170" y="1019.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">LIEN_PORTFOLIO</text>
+<rect x="1427.0" y="146.2" width="186.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="1427.0" y="146.2" width="186.0" height="47.5" fill="#113E7D"/>
+<text x="1520" y="179.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">ENCADREUR</text>
+<rect x="1673.5" y="306.2" width="273.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="1673.5" y="306.2" width="273.0" height="47.5" fill="#113E7D"/>
+<text x="1810" y="339.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">TYPE_PRODUCTION</text>
+<rect x="1688.5" y="496.2" width="243.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="1688.5" y="496.2" width="243.0" height="47.5" fill="#113E7D"/>
+<text x="1810" y="529.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">DOMAINE_ETUDE</text>
+<rect x="1670.5" y="776.2" width="279.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="1670.5" y="776.2" width="279.0" height="47.5" fill="#113E7D"/>
+<text x="1810" y="809.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">PROJET_COLLECTIF</text>
+<rect x="1737.5" y="951.2" width="145.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="1737.5" y="951.2" width="145.0" height="47.5" fill="#113E7D"/>
+<text x="1810" y="984.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">MOT_CLE</text>
+<rect x="1717.5" y="1171.2" width="185.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="1717.5" y="1171.2" width="185.0" height="47.5" fill="#113E7D"/>
+<text x="1810" y="1204.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">RESSOURCE</text>
+<rect x="530.0" y="1026.2" width="320.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="530.0" y="1026.2" width="320.0" height="47.5" fill="#113E7D"/>
+<text x="690" y="1059.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">VERSION_PRODUCTION</text>
+<rect x="902.0" y="1156.2" width="196.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="902.0" y="1156.2" width="196.0" height="47.5" fill="#113E7D"/>
+<text x="1000" y="1189.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">INTERACTION</text>
+<rect x="1198.5" y="1156.2" width="142.9" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="1198.5" y="1156.2" width="142.9" height="47.5" fill="#113E7D"/>
+<text x="1270" y="1189.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">CITATION</text>
+<rect x="1454.0" y="1176.2" width="152.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="1454.0" y="1176.2" width="152.0" height="47.5" fill="#113E7D"/>
+<text x="1530" y="1209.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">MESSAGE</text>
+<rect x="933.5" y="1361.2" width="133.0" height="47.5" fill="white" stroke="#113E7D" stroke-width="1.6"/>
+<rect x="933.5" y="1361.2" width="133.0" height="47.5" fill="#113E7D"/>
+<text x="1000" y="1394.0" font-size="25" font-weight="bold" fill="white" text-anchor="middle">COMPTE</text>
+<text x="411.5" y="83.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="848.0" y="51.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="286.0" y="280.9" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="254.0" y="124.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="895.3" y="106.9" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="745.5" y="250.8" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="984.0" y="504.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="984.0" y="124.4" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="845.4" y="525.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="746.6" y="350.6" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="441.0" y="559.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="302.8" y="396.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="333.5" y="604.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="180.2" y="512.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="333.5" y="651.2" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="115.6" y="792.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="218.8" y="960.0" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="380.3" y="686.8" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="584.0" y="610.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="823.0" y="644.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,n</text>
+<text x="1407.7" y="129.6" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1149.3" y="106.0" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1449.7" y="214.3" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1132.1" y="522.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1176.0" y="531.8" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1542.7" y="238.0" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1181.7" y="574.3" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="1730.7" y="373.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1184.1" y="619.2" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="1667.4" y="571.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1755.5" y="607.5" font-size="19.8" font-style="italic" fill="#113E7D" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">sous-domaine</text>
+<text x="1744.7" y="587.0" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1864.5" y="607.5" font-size="19.8" font-style="italic" fill="#113E7D" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">parent</text>
+<text x="1875.3" y="587.0" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1186.4" y="661.2" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1639.1" y="776.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1186.7" y="708.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1712.5" y="933.3" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1756.1" y="1136.3" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="1196.0" y="777.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="781.1" y="1013.9" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="866.0" y="745.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="579.4" y="1003.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="513.4" y="695.8" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1016.0" y="1131.0" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="975.8" y="751.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="868.1" y="1196.0" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="744.3" y="1109.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1251.0" y="1127.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1059.4" y="831.8" font-size="19.8" font-style="italic" fill="#113E7D" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">citante</text>
+<text x="1031.6" y="754.2" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1287.8" y="1131.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="1153.1" y="870.1" font-size="19.8" font-style="italic" fill="#113E7D" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">citée</text>
+<text x="1079.4" y="754.1" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1484.5" y="1164.2" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">1,1</text>
+<text x="1125.8" y="752.8" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="1432.7" y="1228.6" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1099.2" y="1348.9" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="984.0" y="1244.5" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1016.0" y="1336.0" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,n</text>
+<text x="906.5" y="1353.9" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="453.7" y="692.6" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1126.5" y="1408.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
+<text x="1646.0" y="193.7" font-size="22" font-weight="bold" fill="#7A1F1F" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">0,1</text>
 </svg>

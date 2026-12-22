@@ -38,9 +38,25 @@ def types_production():
 def mots_cles_utilises():
     return lire_tout("""
         SELECT m.libelle, COUNT(*) AS nb
-          FROM mot_cle m JOIN production_mot_cle pm ON pm.id_mot_cle = m.id_mot_cle
+          FROM mot_cle m
+          JOIN production_mot_cle pm ON pm.id_mot_cle = m.id_mot_cle
+          JOIN v_catalogue_public c  ON c.id_production = pm.id_production
          GROUP BY m.id_mot_cle, m.libelle
          ORDER BY m.libelle""")
+
+
+def filieres():
+    """Formations proposées à l'inscription, rangées par établissement."""
+    return lire_tout("""
+        SELECT f.id_filiere, f.nom_filiere, et.sigle, et.nom_etablissement
+          FROM filiere f
+          JOIN departement dp   ON dp.id_departement = f.id_departement
+          JOIN etablissement et ON et.id_etablissement = dp.id_etablissement
+         ORDER BY et.sigle, f.nom_filiere""")
+
+
+def niveaux():
+    return lire_tout("SELECT id_niveau, libelle_niveau FROM niveau_etude ORDER BY ordre_niveau")
 
 
 def annees_publication():

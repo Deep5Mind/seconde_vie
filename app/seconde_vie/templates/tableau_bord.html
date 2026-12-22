@@ -1,77 +1,53 @@
 {% extends "base.html" %}
 {% block titre %}Tableau de bord{% endblock %}
 {% macro barres(titre, lignes) %}
-<div class="panneau p-4 h-100">
-  <div class="panneau-titre mb-3">{{ titre }}</div>
+<section class="cadre bloc h-100 mb-0">
+  <h2 class="cadre-titre">{{ titre }}</h2>
   {% set maxi = (lignes | map(attribute='valeur') | max) if lignes else 1 %}
   {% for l in lignes %}
-  <div class="mb-2">
-    <div class="d-flex justify-content-between small"><span>{{ l.libelle }}</span><strong>{{ l.valeur }}</strong></div>
-    <div class="barre"><span style="width: {{ (100 * l.valeur / maxi) | round(0) }}%"></span></div>
+  <div class="ligne-barre">
+    <div class="d-flex justify-content-between"><span>{{ l.libelle }}</span><span class="nombre">{{ l.valeur }}</span></div>
+    <div class="barre" role="presentation"><span style="width: {{ (100 * l.valeur / maxi) | round(0) }}%"></span></div>
   </div>
   {% endfor %}
-</div>
+</section>
 {% endmacro %}
 {% block contenu %}
 <div class="container">
-  <h1 class="h4 fw-bold text-sv mb-3">Tableau de bord</h1>
+  <section class="page-tete">
+    <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › Tableau de bord</nav>
+    <h1 class="page-titre">Tableau <span class="serif">de bord</span></h1>
+    <p class="chapeau mb-0">Activité de la plateforme et audience des productions. Les totaux comptent aussi les productions internes ou restreintes.</p>
+  </section>
 
-  <div class="row g-3 mb-4 text-center">
+  <div class="tuiles mb-4">
     {% for valeur, legende in [(ind.deposees, 'productions déposées'), (ind.validees, 'validées'), (ind.en_attente, 'en attente de décision'), (ind.consultations, 'consultations'), (ind.telechargements, 'téléchargements'), (ind.citations, 'citations')] %}
-    <div class="col-6 col-md-4 col-xl-2"><div class="panneau p-3"><div class="kpi">{{ valeur }}</div><div class="small text-muted">{{ legende }}</div></div></div>
+    <div class="{{ 'accent' if loop.index == 3 }}"><strong>{{ valeur }}</strong><span>{{ legende }}</span></div>
     {% endfor %}
   </div>
 
-  <div class="panneau p-0 mb-4">
-    <div class="panneau-titre p-3 pb-0">Productions les plus consultées</div>
-    <table class="table table-sv align-middle mb-0 mt-2">
-      <thead><tr><th>#</th><th>Production</th><th>Établissement</th><th class="text-end">Vues</th><th class="text-end">Téléch.</th><th class="text-end">Cit.</th></tr></thead>
-      <tbody>
-      {% for t in top %}
-        <tr><td>{{ loop.index }}</td>
-          <td><a href="{{ url_for('catalogue.detail', id_production=t.id_production) }}">{{ t.titre }}</a></td>
-          <td class="small">{{ t.sigle_etablissement }}</td>
-          <td class="text-end">{{ t.nb_consultations }}</td><td class="text-end">{{ t.nb_telechargements }}</td><td class="text-end">{{ t.nb_citations }}</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <section class="cadre px-3 pt-3 pb-2 mb-4">
+    <h2 class="cadre-titre"><span class="souligne">Productions les plus consultées</span></h2>
+    <div class="table-responsive">
+      <table class="table table-sv align-middle">
+        <thead><tr><th>#</th><th>Production</th><th>Établissement</th><th class="text-end">Vues</th><th class="text-end">Téléch.</th><th class="text-end">Cit.</th></tr></thead>
+        <tbody>
+        {% for t in top %}
+          <tr><td><span class="pastille">{{ loop.index }}</span></td>
+            <td><a href="{{ url_for('catalogue.detail', id_production=t.id_production) }}">{{ t.titre }}</a></td>
+            <td class="small">{{ t.sigle_etablissement }}</td>
+            <td class="text-end nombre">{{ t.nb_consultations }}</td><td class="text-end nombre">{{ t.nb_telechargements }}</td><td class="text-end nombre">{{ t.nb_citations }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <div class="row g-4 mb-4">
     <div class="col-md-6 col-xl-3">{{ barres('Par pays de l\'établissement', par_pays) }}</div>
     <div class="col-md-6 col-xl-3">{{ barres('Pays étudiés', pays_etudies) }}</div>
     <div class="col-md-6 col-xl-3">{{ barres('Par grand domaine', par_domaine) }}</div>
     <div class="col-md-6 col-xl-3">{{ barres('Audience par pays (code ISO)', audience) }}</div>
-  </div>
-
-  <div class="panneau p-4 mb-4" id="validation">
-    <div class="panneau-titre mb-1">File de validation académique</div>
-    <p class="small text-muted">Prototype sans authentification : l'encadreur est choisi dans la liste. La base refuse toute décision d'un encadreur qui n'encadre pas la production (règle RG-14).</p>
-    {% for a in attente %}
-    <form method="post" action="{{ url_for('tableau_bord.decision', id_production=a.id_production) }}" class="border rounded p-3 mb-3">
-      <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
-        <div><a href="{{ url_for('catalogue.detail', id_production=a.id_production) }}" class="fw-semibold">{{ a.titre }}</a>
-          <div class="small text-muted">{{ a.code_production }} · {{ a.libelle_type }} · {{ a.sigle_etablissement }} · déposée le {{ a.date_creation | date_fr }}</div></div>
-        <span class="badge text-bg-{{ COULEUR_STATUT[a.statut_validation] }} align-self-start">{{ STATUTS[a.statut_validation] }}</span>
-      </div>
-      <div class="row g-2 align-items-end">
-        <div class="col-md-3">
-          <label class="form-label small mb-1">Encadreur</label>
-          <select class="form-select form-select-sm" name="id_encadreur" required>
-            {% for e in a.encadrants %}<option value="{{ e.id_encadreur }}">{{ e.titre }} {{ e.nom }} ({{ ROLES_ENCADRANT[e.role_encadrant] | lower }})</option>{% else %}<option value="">Aucun encadreur rattaché</option>{% endfor %}
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label small mb-1">Décision</label>
-          <select class="form-select form-select-sm" name="decision">
-            <option value="validee">Valider</option><option value="en_revision">Demander une révision</option><option value="rejetee">Rejeter</option>
-          </select>
-        </div>
-        <div class="col-md-4"><label class="form-label small mb-1">Commentaire</label><input class="form-control form-control-sm" name="commentaire" maxlength="500"></div>
-        <div class="col-md-2"><button class="btn btn-sv btn-sm w-100" type="submit" {{ 'disabled' if not a.encadrants }}>Enregistrer</button></div>
-      </div>
-    </form>
-    {% else %}<p class="small mb-0">Aucune production en attente.</p>{% endfor %}
   </div>
 </div>
 {% endblock %}

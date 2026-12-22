@@ -1,4 +1,4 @@
-"""Recherche multi-critères dans le catalogue public (requête Q1 de queries.sql)."""
+"""Recherche multi-critères dans le catalogue public (requête Q1 de 05_requetes.sql)."""
 from ..db import lire_tout, lire_un, lire_valeur
 
 TRIS = {
@@ -10,7 +10,12 @@ TRIS = {
 }
 
 
-def rechercher(filtres, page=1, par_page=9):
+def _vue(connecte):
+    """RG-26 : une personne connectée voit aussi les productions internes."""
+    return "v_catalogue_interne" if connecte else "v_catalogue_public"
+
+
+def rechercher(filtres, page=1, par_page=9, connecte=False):
     """Renvoie (résultats de la page, nombre total) pour les filtres donnés.
 
     filtres : dict avec les clés facultatives q, pays, pays_etudie,
@@ -58,7 +63,7 @@ def rechercher(filtres, page=1, par_page=9):
 
     where = ("WHERE " + " AND ".join(conditions)) if conditions else ""
     base = f"""
-        FROM v_catalogue_public c
+        FROM {_vue(connecte)} c
         JOIN production p      ON p.id_production = c.id_production
         JOIN type_production t ON t.id_type = c.id_type
         JOIN pays pa           ON pa.id_pays = c.id_pays
@@ -80,16 +85,15 @@ def rechercher(filtres, page=1, par_page=9):
     return lignes, total
 
 
-def chiffres_cles():
-    """Bandeau de la page d'accueil."""
-    return lire_un("""
-        SELECT (SELECT COUNT(*) FROM production WHERE statut_validation = 'validee') AS productions,
-               (SELECT COUNT(DISTINCT c.id_etudiant) FROM collaboration c
-                  JOIN production p ON p.id_production = c.id_production
-                 WHERE p.statut_validation = 'validee')                            AS etudiants,
-               (SELECT COUNT(DISTINCT id_etablissement) FROM production
-                 WHERE statut_validation = 'validee')                              AS etablissements,
+def chiffres_cles(connecte=False):
+    """Bandeau de la page d'accueil, compté sur ce que la personne peut voir."""
+    vue = _vue(connecte)
+    return lire_un(f"""
+        SELECT (SELECT COUNT(*) FROM {vue})                                       AS productions,
+               (SELECT COUNT(DISTINCT co.id_etudiant) FROM collaboration co
+                  JOIN {vue} c ON c.id_production = co.id_production)             AS etudiants,
+               (SELECT COUNT(DISTINCT id_etablissement) FROM {vue})               AS etablissements,
                (SELECT COUNT(DISTINCT cg.id_pays) FROM couverture_geographique cg
-                  JOIN production p ON p.id_production = cg.id_production
-                 WHERE p.statut_validation = 'validee')                            AS pays_couverts,
-               (SELECT COUNT(*) FROM version_production)                          AS versions""")
+                  JOIN {vue} c ON c.id_production = cg.id_production)             AS pays_couverts,
+               (SELECT COUNT(*) FROM version_production v
+                  JOIN {vue} c ON c.id_production = v.id_production)              AS versions""")

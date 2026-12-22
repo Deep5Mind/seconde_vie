@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titre %}Créer un compte{% endblock %}
+{% block contenu %}
+<div class="container">
+  <section class="page-tete">
+    <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › <a href="{{ url_for('compte.connexion') }}">Connexion</a> › Inscription</nav>
+    <h1 class="page-titre">Créer un compte <span class="serif">étudiant</span></h1>
+    <p class="chapeau mb-0">Le compte ouvre un portfolio public avec vos travaux validés. Votre adresse ne s'affiche pas sur le site.</p>
+  </section>
+  <form method="post" class="cadre etape-form" style="max-width: 860px">
+    <input type="hidden" name="jeton" value="{{ jeton() }}">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="prenom">Prénom *</label>
+        <input class="form-control" id="prenom" name="prenom" required maxlength="80" autocomplete="given-name" value="{{ s.prenom }}"></div>
+      <div class="col-md-6"><label class="form-label" for="nom">Nom *</label>
+        <input class="form-control" id="nom" name="nom" required maxlength="80" autocomplete="family-name" value="{{ s.nom }}"></div>
+      <div class="col-md-12"><label class="form-label" for="email">Adresse électronique *</label>
+        <input class="form-control" type="email" id="email" name="email" required maxlength="150" autocomplete="email" value="{{ s.email }}">
+        <div class="aide">Elle sert à se connecter.</div></div>
+      <div class="col-md-6"><label class="form-label" for="id_filiere">Formation *</label>
+        <select class="form-select" id="id_filiere" name="id_filiere" required>
+          <option value="">Choisir</option>
+          {% for sigle, groupe in filieres | groupby('sigle') %}<optgroup label="{{ sigle }}">
+            {% for f in groupe %}<option value="{{ f.id_filiere }}" {{ 'selected' if s.id_filiere == f.id_filiere|string }}>{{ f.nom_filiere }}</option>{% endfor %}
+          </optgroup>{% endfor %}
+        </select></div>
+      <div class="col-md-3"><label class="form-label" for="id_niveau">Niveau *</label>
+        <select class="form-select" id="id_niveau" name="id_niveau" required>
+          <option value="">Choisir</option>
+          {% for n in niveaux %}<option value="{{ n.id_niveau }}" {{ 'selected' if s.id_niveau == n.id_niveau|string }}>{{ n.libelle_niveau }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-3"><label class="form-label" for="annee_entree">Année d'entrée *</label>
+        <input class="form-control" type="number" id="annee_entree" name="annee_entree" required min="1990" max="{{ annee }}" value="{{ s.annee_entree or annee }}"></div>
+      <div class="col-md-6"><label class="form-label" for="mot_de_passe">Mot de passe *</label>
+        <input class="form-control" type="password" id="mot_de_passe" name="mot_de_passe" required minlength="8" autocomplete="new-password">
+        <div class="aide">Au moins 8 caractères. La base n'en garde qu'une empreinte.</div></div>
+      <div class="col-md-6"><label class="form-label" for="confirmation">Le même, pour vérifier *</label>
+        <input class="form-control" type="password" id="confirmation" name="confirmation" required minlength="8" autocomplete="new-password"></div>
+    </div>
+    <button class="btn btn-encre mt-4" type="submit">Créer mon compte <span class="fleche">→</span></button>
+  </form>
+</div>
+{% endblock %}

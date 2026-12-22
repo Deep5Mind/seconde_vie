@@ -1,21 +1,23 @@
-{# Carte d'une production dans la liste de résultats #}
-<div class="carte-prod p-3 h-100 d-flex flex-column">
-  <div class="d-flex justify-content-between align-items-start mb-1">
-    <span class="badge text-bg-light border">{{ r.libelle_type }}</span>
-    <span class="code-prod">{{ r.code_production }}</span>
+{# Fiche d'une production dans les résultats.
+   Une seule structure pour les deux vues : la vue liste aligne tout (lecture,
+   captures), la vue galerie décale légèrement les cartes (esprit moodboard). #}
+<article class="fiche">
+  <span class="fiche-num" aria-hidden="true">{{ '%02d' % n if n is defined else '·' }}</span>
+  <div class="fiche-tete">
+    <span class="fiche-type">{{ r.libelle_type }}</span>
+    <span class="code">{{ r.code_production }}</span>
+    {% if r.niveau_acces == 'interne' %}<span class="acces acces-interne">Interne</span>{% endif %}
   </div>
-  <h3 class="fw-semibold mb-1"><a href="{{ url_for('catalogue.detail', id_production=r.id_production) }}">{{ r.titre }}</a></h3>
-  <div class="small text-muted mb-2">{{ r.auteurs }}</div>
-  <div class="small mb-2"><i class="bi bi-building"></i> {{ r.sigle_etablissement }}, {{ r.nom_pays }} · {{ r.annee_publication }} · {{ r.nom_domaine }}</div>
-  <div class="mb-2">
-    {% for m in (r.mots_cles or '').split('|') if m %}
-      <a class="mot-cle" href="{{ url_for('catalogue.accueil', mot_cle=m) }}">{{ m }}</a>
-    {% endfor %}
+  <h3 class="fiche-titre"><a href="{{ url_for('catalogue.detail', id_production=r.id_production) }}">{{ r.titre }}</a></h3>
+  <p class="fiche-auteurs">{{ r.auteurs }}</p>
+  <p class="fiche-meta">{{ r.sigle_etablissement }}, {{ r.nom_pays }} · {{ r.annee_publication }} · {{ r.nom_domaine }}</p>
+  <div class="fiche-mots">
+    {% for m in (r.mots_cles or '').split('|') if m %}<a class="mot-cle" href="{{ url_for('catalogue.accueil', mot_cle=m) }}">{{ m }}</a>{% endfor %}
   </div>
-  <div class="mt-auto d-flex justify-content-between align-items-center compteurs">
-    <span title="Consultations"><i class="bi bi-eye"></i>{{ r.nb_consultations }}</span>
-    <span title="Téléchargements"><i class="bi bi-download"></i>{{ r.nb_telechargements }}</span>
-    <span title="Citations"><i class="bi bi-quote"></i>{{ r.nb_citations }}</span>
-    <span class="badge rounded-pill text-bg-light border" title="Version courante">{{ r.version_courante }}</span>
-  </div>
-</div>
+  <dl class="fiche-compteurs">
+    <div><dt>Vues</dt><dd>{{ r.nb_consultations }}</dd></div>
+    <div><dt>Téléch.</dt><dd>{{ r.nb_telechargements }}</dd></div>
+    <div><dt>Citations</dt><dd>{{ r.nb_citations }}</dd></div>
+    {% if r.version_courante %}<div><dt>Version</dt><dd><span class="version-pilule">{{ r.version_courante }}</span></dd></div>{% endif %}
+  </dl>
+</article>

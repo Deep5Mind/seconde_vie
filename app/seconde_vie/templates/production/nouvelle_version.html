@@ -2,38 +2,38 @@
 {% block titre %}Nouvelle version · {{ p.code_production }}{% endblock %}
 {% block contenu %}
 <div class="container">
-  <nav class="small mb-2"><a href="{{ url_for('catalogue.detail', id_production=p.id_production) }}">{{ p.code_production }}</a> › Nouvelle version</nav>
-  <h1 class="h4 fw-bold text-sv mb-1">Déposer une nouvelle version</h1>
-  <p class="text-muted small mb-4">{{ p.titre }}</p>
+  <section class="page-tete">
+    <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › <a href="{{ url_for('catalogue.detail', id_production=p.id_production) }}">{{ p.code_production }}</a> › Nouvelle version</nav>
+    <h1 class="page-titre">Déposer une <span class="serif">nouvelle version</span></h1>
+    <p class="chapeau mb-0">{{ p.titre }}</p>
+  </section>
 
   <div class="row g-4">
     <div class="col-lg-7">
-      <form method="post" enctype="multipart/form-data" class="panneau p-4">
-        <div class="mb-3">
-          <span class="form-label d-block">Nature de la modification</span>
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="nature" id="mineure" value="mineure" checked>
-            <label class="form-check-label" for="mineure"><strong>{{ mineure }}</strong> · modification mineure (corrections, mise en forme, coquilles)</label>
+      <form method="post" enctype="multipart/form-data" class="cadre etape-form">
+        <input type="hidden" name="jeton" value="{{ jeton() }}">
+        <fieldset class="mb-3">
+          <legend class="cadre-titre"><span class="pastille">1</span> Nature de la modification</legend>
+          <div class="choix-version">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="nature" id="mineure" value="mineure" checked>
+              <label class="form-check-label" for="mineure"><span class="numero code">{{ mineure }}</span> · modification mineure (corrections, mise en forme, coquilles)</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="nature" id="majeure" value="majeure">
+              <label class="form-check-label" for="majeure"><span class="numero code">{{ majeure }}</span> · modification majeure (nouvelles données, nouveau chapitre, nouvelle méthode)</label>
+            </div>
           </div>
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="nature" id="majeure" value="majeure">
-            <label class="form-check-label" for="majeure"><strong>{{ majeure }}</strong> · modification majeure (nouvelles données, nouveau chapitre, nouvelle méthode)</label>
-          </div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="id_deposant">Déposant *</label>
-          <select class="form-select" id="id_deposant" name="id_deposant" required>
-            {% for a in auteurs %}<option value="{{ a.id_etudiant }}">{{ a.prenom }} {{ a.nom }} ({{ ROLES_AUTEUR[a.role_auteur] | lower }})</option>{% endfor %}
-          </select>
-          <div class="aide">Seuls les auteurs de la production peuvent déposer une version (RG-10).</div>
-        </div>
+        </fieldset>
+        <div class="cadre-titre mt-4"><span class="pastille">2</span> Contenu</div>
+        <p class="small">Déposant : <strong>{{ g.compte.prenom }} {{ g.compte.nom }}</strong>. Seuls les auteurs de la production peuvent déposer une version (RG-10).</p>
         <div class="mb-3">
           <label class="form-label" for="note">Note de modification *</label>
           <textarea class="form-control" id="note" name="note" rows="3" required minlength="15" placeholder="Ce qui change par rapport à la version {{ p.version_courante }}"></textarea>
         </div>
         <div class="row g-3 mb-3">
           <div class="col-md-6">
-            <label class="form-label" for="fichier_pdf">Fichier PDF</label>
+            <label class="form-label" for="fichier_pdf">Fichier PDF (10 Mo au plus)</label>
             <input class="form-control" type="file" id="fichier_pdf" name="fichier_pdf" accept="application/pdf">
           </div>
           <div class="col-md-6">
@@ -41,35 +41,27 @@
             <input class="form-control" id="url_pdf" name="url_pdf" placeholder="https://...">
           </div>
         </div>
-        <div class="aide mb-3">Le fichier sera rangé sous « <span id="chemin-depot" data-mineure="{{ chemin_mineure }}" data-majeure="{{ chemin_majeure }}">{{ chemin_mineure }}</span> ». La version {{ p.version_courante }} n'est pas écrasée : elle reste dans l'historique.</div>
-        <button class="btn btn-sv" type="submit"><i class="bi bi-check2-circle"></i> Enregistrer la version</button>
+        <div class="aide mb-3">Le PDF est rangé dans la base. La version {{ p.version_courante }} n'est pas écrasée : elle reste dans l'historique.</div>
+        <button class="btn btn-encre" type="submit">Enregistrer la version <span class="fleche">→</span></button>
       </form>
     </div>
     <div class="col-lg-5">
-      <div class="panneau p-4">
-        <div class="panneau-titre mb-3">Historique actuel</div>
-        <ul class="frise">
+      <section class="cadre bloc">
+        <h2 class="cadre-titre"><span class="souligne">Historique actuel</span></h2>
+        <ol class="versions">
           {% for v in versions %}
-          <li class="{{ 'courante' if v.est_courante }}">
-            <strong>{{ v.numero_version }}</strong>{% if v.est_courante %} <span class="badge text-bg-warning">courante</span>{% endif %}
-            <div class="small text-muted">{{ v.date_depot | date_fr }} · {{ v.deposant }}</div>
-            <div class="small">{{ v.note_modification }}</div>
+          <li class="{{ 'courante' if v.est_courante }}" style="grid-template-columns: auto 1fr">
+            <span class="pastille" aria-hidden="true">{{ loop.revindex }}</span>
+            <div>
+              <span class="numero">{{ v.numero_version }}</span>{% if v.est_courante %}<span class="marque-courante">courante</span>{% endif %}
+              <div class="small discret">{{ v.date_depot | date_fr }} · {{ v.deposant }}</div>
+              <div class="small mt-1">{{ v.note_modification }}</div>
+            </div>
           </li>
           {% else %}<li>Aucune version.</li>{% endfor %}
-        </ul>
-      </div>
+        </ol>
+      </section>
     </div>
   </div>
 </div>
-{% endblock %}
-{% block scripts %}
-<script>
-  // Le chemin affiché suit le choix entre version mineure et majeure.
-  document.querySelectorAll('input[name="nature"]').forEach(function (r) {
-    r.addEventListener('change', function () {
-      var c = document.getElementById('chemin-depot');
-      c.textContent = c.dataset[r.value];
-    });
-  });
-</script>
 {% endblock %}

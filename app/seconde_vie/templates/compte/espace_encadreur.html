@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titre %}Mon espace{% endblock %}
+{% block contenu %}
+<div class="container">
+  <section class="page-tete">
+    <nav class="fil" aria-label="fil d'Ariane"><a href="{{ url_for('catalogue.accueil') }}">Catalogue</a> › Mon espace</nav>
+    <h1 class="page-titre">Mon <span class="serif">espace</span></h1>
+    <p class="chapeau mb-0">{{ g.compte.prenom }} {{ g.compte.nom }}, encadreur{{ ' et administrateur' if g.compte.est_admin }}.</p>
+  </section>
+
+  <section class="cadre bloc" id="validation">
+    <h2 class="cadre-titre mb-1"><span class="souligne">Productions à valider ({{ attente | length }})</span></h2>
+    <p class="small discret">Vous décidez pour les productions que vous encadrez{{ ', et pour les projets personnels sans encadreur' if g.compte.est_admin }}. La base vérifie ce droit une seconde fois (RG-14).</p>
+    {% for a in attente %}
+    <form method="post" action="{{ url_for('compte.decision', id_production=a.id_production) }}" class="decision">
+      <input type="hidden" name="jeton" value="{{ jeton() }}">
+      <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+        <div><a href="{{ url_for('catalogue.detail', id_production=a.id_production) }}" class="fw-semibold text-reset">{{ a.titre }}</a>
+          <div class="small discret"><span class="code">{{ a.code_production }}</span> · {{ a.libelle_type }} · {{ a.sigle_etablissement }} · déposée le {{ a.date_creation | date_fr }} · {{ (ROLES_ENCADRANT[a.role_encadrant] | lower) if a.role_encadrant else 'projet personnel' }}</div></div>
+        <span class="statut statut-{{ a.statut_validation }} align-self-start">{{ STATUTS[a.statut_validation] }}</span>
+      </div>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small mb-1" for="decision-{{ a.id_production }}">Décision</label>
+          <select class="form-select form-select-sm" id="decision-{{ a.id_production }}" name="decision">
+            <option value="validee">Valider</option><option value="en_revision">Demander une révision</option><option value="rejetee">Rejeter</option>
+          </select>
+        </div>
+        <div class="col-md-7"><label class="form-label small mb-1" for="commentaire-{{ a.id_production }}">Commentaire (obligatoire pour un rejet)</label><input class="form-control form-control-sm" id="commentaire-{{ a.id_production }}" name="commentaire" maxlength="500"></div>
+        <div class="col-md-2"><button class="btn btn-encre btn-sm w-100" type="submit">Enregistrer</button></div>
+      </div>
+    </form>
+    {% else %}<p class="small mb-0">Aucune production n'attend votre décision.</p>{% endfor %}
+  </section>
+
+  <section class="cadre px-3 pt-3 pb-2">
+    <h2 class="cadre-titre"><span class="souligne">Productions encadrées ({{ encadrees | length }})</span></h2>
+    <div class="table-responsive">
+      <table class="table table-sv align-middle">
+        <thead><tr><th>Production</th><th>Rôle</th><th>Statut</th><th>Accès</th></tr></thead>
+        <tbody>
+        {% for p in encadrees %}
+          <tr><td><a href="{{ url_for('catalogue.detail', id_production=p.id_production) }}">{{ p.titre }}</a> <span class="code">{{ p.code_production }}</span></td>
+            <td class="small">{{ ROLES_ENCADRANT[p.role_encadrant] }}</td>
+            <td><span class="statut statut-{{ p.statut_validation }}">{{ STATUTS[p.statut_validation] }}</span></td>
+            <td><span class="acces acces-{{ p.niveau_acces }}">{{ NIVEAUX_ACCES[p.niveau_acces] }}</span></td></tr>
+        {% else %}<tr><td colspan="4" class="discret small">Aucune production encadrée.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

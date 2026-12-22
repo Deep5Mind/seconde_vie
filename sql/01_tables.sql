@@ -1,43 +1,12 @@
--- =====================================================================
---  SECONDE VIE
---  Base de données de centralisation, d'archivage et de valorisation
---  des productions académiques et techniques des étudiants africains
--- ---------------------------------------------------------------------
---  Équipe      : Groupe 6 (groupe6), ISE 2, ENSAE Dakar, 2026-2027
---  Fichier     : sql/schema.sql (définition des données, DDL)
---  SGBD cible  : MariaDB 10.4 (XAMPP), moteur InnoDB, utf8mb4_unicode_ci
---  Exécution   : mysql -u <utilisateur> -p < sql/schema.sql
---  Ordre       : schema.sql, puis seed.sql, puis queries.sql
--- ---------------------------------------------------------------------
---  Conventions de nommage (identiques dans le MCD, le MLD, le
---  dictionnaire des données, les scripts SQL et l'application) :
---    * tables et colonnes en minuscules, mots séparés par « _ » ;
---      l'entité PRODUCTION du MCD devient la table production ;
---    * clé primaire technique : id_<objet> ;
---    * une clé étrangère porte le nom de la clé primaire qu'elle
---      référence (id_pays, id_etudiant...), sauf lorsqu'un rôle doit
---      être distingué (id_validateur, id_deposant, id_production_citee) ;
---    * contraintes nommées : pk_, fk_, uq_, ck_ ; index : idx_, ft_.
---  Les listes fermées de valeurs sont contrôlées par CHECK (appliqué
---  par MariaDB depuis la version 10.2) plutôt que par ENUM, afin que
---  l'intégrité de domaine ne dépende pas du sql_mode du serveur.
--- =====================================================================
+-- Seconde Vie (Groupe 6) : création des 26 tables
 
 SET NAMES utf8mb4;
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
 
--- Recréation complète de la base (à retirer sur un hébergement où la
--- base est créée par l'hébergeur : garder seulement le USE).
-DROP DATABASE IF EXISTS seconde_vie;
-CREATE DATABASE seconde_vie
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-USE seconde_vie;
 
-
--- =====================================================================
---  BLOC 4 : ÉTABLISSEMENTS (pays, établissements, départements, filières)
--- =====================================================================
+-- ============================================================
+-- PARTIE 1 : ACTEURS
+-- ============================================================
 
 CREATE TABLE pays (
   id_pays        SMALLINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -98,11 +67,6 @@ CREATE TABLE filiere (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Formations (filières) proposées par un département';
 
-
--- =====================================================================
---  BLOC 1 : ÉTUDIANTS (niveaux, étudiants, compétences)
--- =====================================================================
-
 CREATE TABLE niveau_etude (
   id_niveau       TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
   code_niveau     VARCHAR(6)  CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -161,11 +125,21 @@ CREATE TABLE etudiant_competence (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Association POSSEDER : compétences déclarées par un étudiant';
 
-
--- =====================================================================
---  BLOC 5 (partie 1) : ENCADREURS
---  Créé avant PRODUCTION, qui le référence comme validateur.
--- =====================================================================
+CREATE TABLE lien_portfolio (
+  id_lien      INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  type_lien    VARCHAR(15)  NOT NULL,
+  url          VARCHAR(500) NOT NULL,
+  id_etudiant  INT UNSIGNED NOT NULL,
+  CONSTRAINT pk_lien_portfolio PRIMARY KEY (id_lien),
+  CONSTRAINT uq_lien_url UNIQUE (id_etudiant, url),
+  CONSTRAINT ck_lien_type CHECK (type_lien IN
+    ('github', 'gitlab', 'linkedin', 'google_scholar', 'orcid', 'kaggle',
+     'site_personnel', 'autre')),
+  CONSTRAINT ck_lien_url CHECK (url LIKE 'https://%'),
+  CONSTRAINT fk_lien_etudiant FOREIGN KEY (id_etudiant)
+    REFERENCES etudiant (id_etudiant) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Liens publics du portfolio d''un étudiant (GitHub, LinkedIn, ORCID...)';
 
 CREATE TABLE encadreur (
   id_encadreur       INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -187,11 +161,66 @@ CREATE TABLE encadreur (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Enseignants, chercheurs et maîtres de stage qui encadrent et valident';
 
+CREATE TABLE compte (
+  id_compte      INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  -- Empreinte (hachage) du mot de passe, jamais le mot de passe lui-même.
+  -- NULL tant que le compte n'est pas activé.
+  empreinte_mdp  VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  est_admin      TINYINT(1) NOT NULL DEFAULT 0,
+  date_creation  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_etudiant    INT UNSIGNED NULL,
+  id_encadreur   INT UNSIGNED NULL,
+  CONSTRAINT pk_compte PRIMARY KEY (id_compte),
+  CONSTRAINT uq_compte_etudiant UNIQUE (id_etudiant),
+  CONSTRAINT uq_compte_encadreur UNIQUE (id_encadreur),
+  -- Un compte appartient à un étudiant ou à un encadreur, jamais aux deux.
+  CONSTRAINT ck_compte_titulaire CHECK ((id_etudiant IS NULL) <> (id_encadreur IS NULL)),
+  -- Seul un encadreur peut être administrateur.
+  CONSTRAINT ck_compte_admin CHECK (est_admin = 0 OR (est_admin = 1 AND id_encadreur IS NOT NULL)),
+  CONSTRAINT fk_compte_etudiant FOREIGN KEY (id_etudiant)
+    REFERENCES etudiant (id_etudiant) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_compte_encadreur FOREIGN KEY (id_encadreur)
+    REFERENCES encadreur (id_encadreur) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Comptes de connexion ; l''adresse de connexion est l''email du titulaire';
 
--- =====================================================================
---  BLOC 2 : PRODUCTIONS (types, domaines, projets, productions,
---           mots-clés, couverture géographique)
--- =====================================================================
+-- La clé étrangère vers production est ajoutée en partie 2, une fois cette table créée
+-- (de même pour encadrement).
+CREATE TABLE collaboration (
+  id_production   INT UNSIGNED NOT NULL,
+  id_etudiant     INT UNSIGNED NOT NULL,
+  role_auteur     VARCHAR(16) NOT NULL,
+  ordre_auteur    TINYINT UNSIGNED NOT NULL,
+  -- Colonne technique : 1 pour l'auteur principal, NULL sinon ; garantit
+  -- qu'une production n'a jamais deux auteurs principaux.
+  cle_principal   TINYINT(1) AS (IF(role_auteur = 'auteur_principal', 1, NULL)) PERSISTENT,
+  CONSTRAINT pk_collaboration PRIMARY KEY (id_production, id_etudiant),
+  CONSTRAINT uq_collaboration_ordre UNIQUE (id_production, ordre_auteur),
+  CONSTRAINT uq_collaboration_principal UNIQUE (id_production, cle_principal),
+  CONSTRAINT ck_collaboration_role CHECK (role_auteur IN
+    ('auteur_principal', 'coauteur', 'membre_equipe')),
+  CONSTRAINT ck_collaboration_ordre CHECK (ordre_auteur BETWEEN 1 AND 50),
+  CONSTRAINT fk_collab_etudiant FOREIGN KEY (id_etudiant)
+    REFERENCES etudiant (id_etudiant) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Association CONTRIBUER : étudiants auteurs, coauteurs ou membres d''équipe';
+
+CREATE TABLE encadrement (
+  id_production   INT UNSIGNED NOT NULL,
+  id_encadreur    INT UNSIGNED NOT NULL,
+  role_encadrant  VARCHAR(14) NOT NULL,
+  CONSTRAINT pk_encadrement PRIMARY KEY (id_production, id_encadreur),
+  CONSTRAINT ck_encadrement_role CHECK (role_encadrant IN
+    ('directeur', 'co_encadrant', 'maitre_stage', 'rapporteur')),
+  CONSTRAINT fk_encadrement_encadreur FOREIGN KEY (id_encadreur)
+    REFERENCES encadreur (id_encadreur) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Association ENCADRER : directeur, co-encadrant, maître de stage, rapporteur';
+
+
+-- ============================================================
+-- PARTIE 2 : PRODUCTIONS
+-- ============================================================
 
 CREATE TABLE type_production (
   id_type        TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -235,6 +264,7 @@ CREATE TABLE production (
   date_publication        DATE NOT NULL,
   langue                  CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'fr',
   licence                 VARCHAR(25) NOT NULL DEFAULT 'CC-BY-4.0',
+  niveau_acces            VARCHAR(10) NOT NULL DEFAULT 'public',
   statut_validation       VARCHAR(12) NOT NULL DEFAULT 'soumise',
   date_validation         DATETIME NULL,
   commentaire_validation  VARCHAR(500) NULL,
@@ -251,6 +281,7 @@ CREATE TABLE production (
   CONSTRAINT ck_production_licence CHECK (licence IN
     ('CC-BY-4.0', 'CC-BY-SA-4.0', 'CC-BY-NC-4.0', 'CC0-1.0', 'MIT', 'GPL-3.0',
      'tous_droits_reserves')),
+  CONSTRAINT ck_production_acces CHECK (niveau_acces IN ('public', 'interne', 'restreint')),
   CONSTRAINT ck_production_statut CHECK (statut_validation IN
     ('brouillon', 'soumise', 'en_revision', 'validee', 'rejetee')),
   -- Une décision (validée ou rejetée) porte toujours un validateur et une date.
@@ -302,10 +333,16 @@ CREATE TABLE couverture_geographique (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Association PORTER_SUR : pays étudiés par une production';
 
+-- Les tables collaboration et encadrement (partie 1) peuvent maintenant être reliées à production.
+ALTER TABLE collaboration ADD CONSTRAINT fk_collab_production FOREIGN KEY (id_production)
+  REFERENCES production (id_production) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE encadrement ADD CONSTRAINT fk_encadrement_production FOREIGN KEY (id_production)
+  REFERENCES production (id_production) ON DELETE CASCADE ON UPDATE CASCADE;
 
--- =====================================================================
---  BLOC 3 : DOCUMENTS, VERSIONS ET RESSOURCES
--- =====================================================================
+
+-- ============================================================
+-- PARTIE 3 : RESSOURCES ET VISIBILITÉ
+-- ============================================================
 
 CREATE TABLE version_production (
   id_version         INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -336,6 +373,17 @@ CREATE TABLE version_production (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Historique des versions du document PDF ; aucune version n''est écrasée';
 
+CREATE TABLE fichier_pdf (
+  id_version      INT UNSIGNED NOT NULL,
+  numero_morceau  SMALLINT UNSIGNED NOT NULL,
+  contenu         MEDIUMBLOB NOT NULL,
+  CONSTRAINT pk_fichier_pdf PRIMARY KEY (id_version, numero_morceau),
+  CONSTRAINT ck_fichier_morceau CHECK (numero_morceau >= 1),
+  CONSTRAINT fk_fichier_version FOREIGN KEY (id_version)
+    REFERENCES version_production (id_version) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Contenu des PDF, découpé en morceaux de 400 Ko pour passer partout';
+
 CREATE TABLE ressource (
   id_ressource    INT UNSIGNED NOT NULL AUTO_INCREMENT,
   type_ressource  VARCHAR(14)  NOT NULL,
@@ -355,51 +403,6 @@ CREATE TABLE ressource (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Ressources associées : dépôt de code, application en ligne, jeu de données...';
 
-
--- =====================================================================
---  BLOC 5 (partie 2) : COLLABORATIONS (auteurs et encadrement)
--- =====================================================================
-
-CREATE TABLE collaboration (
-  id_production   INT UNSIGNED NOT NULL,
-  id_etudiant     INT UNSIGNED NOT NULL,
-  role_auteur     VARCHAR(16) NOT NULL,
-  ordre_auteur    TINYINT UNSIGNED NOT NULL,
-  -- Colonne technique : 1 pour l'auteur principal, NULL sinon ; garantit
-  -- qu'une production n'a jamais deux auteurs principaux.
-  cle_principal   TINYINT(1) AS (IF(role_auteur = 'auteur_principal', 1, NULL)) PERSISTENT,
-  CONSTRAINT pk_collaboration PRIMARY KEY (id_production, id_etudiant),
-  CONSTRAINT uq_collaboration_ordre UNIQUE (id_production, ordre_auteur),
-  CONSTRAINT uq_collaboration_principal UNIQUE (id_production, cle_principal),
-  CONSTRAINT ck_collaboration_role CHECK (role_auteur IN
-    ('auteur_principal', 'coauteur', 'membre_equipe')),
-  CONSTRAINT ck_collaboration_ordre CHECK (ordre_auteur BETWEEN 1 AND 50),
-  CONSTRAINT fk_collab_production FOREIGN KEY (id_production)
-    REFERENCES production (id_production) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_collab_etudiant FOREIGN KEY (id_etudiant)
-    REFERENCES etudiant (id_etudiant) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Association CONTRIBUER : étudiants auteurs, coauteurs ou membres d''équipe';
-
-CREATE TABLE encadrement (
-  id_production   INT UNSIGNED NOT NULL,
-  id_encadreur    INT UNSIGNED NOT NULL,
-  role_encadrant  VARCHAR(14) NOT NULL,
-  CONSTRAINT pk_encadrement PRIMARY KEY (id_production, id_encadreur),
-  CONSTRAINT ck_encadrement_role CHECK (role_encadrant IN
-    ('directeur', 'co_encadrant', 'maitre_stage', 'rapporteur')),
-  CONSTRAINT fk_encadrement_production FOREIGN KEY (id_production)
-    REFERENCES production (id_production) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT fk_encadrement_encadreur FOREIGN KEY (id_encadreur)
-    REFERENCES encadreur (id_encadreur) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Association ENCADRER : directeur, co-encadrant, maître de stage, rapporteur';
-
-
--- =====================================================================
---  BLOC 6 : VISIBILITÉ (interactions, citations, liens de portfolio)
--- =====================================================================
-
 CREATE TABLE interaction (
   id_interaction      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   type_interaction    VARCHAR(14) NOT NULL,
@@ -408,6 +411,7 @@ CREATE TABLE interaction (
   date_interaction    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   id_production       INT UNSIGNED NOT NULL,
   id_version          INT UNSIGNED NULL,
+  id_compte           INT UNSIGNED NULL,
   CONSTRAINT pk_interaction PRIMARY KEY (id_interaction),
   CONSTRAINT ck_interaction_type CHECK (type_interaction IN
     ('consultation', 'telechargement', 'partage')),
@@ -428,6 +432,9 @@ CREATE TABLE interaction (
   -- obligatoirement à la production concernée.
   CONSTRAINT fk_interaction_version FOREIGN KEY (id_version, id_production)
     REFERENCES version_production (id_version, id_production) ON DELETE CASCADE ON UPDATE CASCADE,
+  -- NULL pour un visiteur non connecté.
+  CONSTRAINT fk_interaction_compte FOREIGN KEY (id_compte)
+    REFERENCES compte (id_compte) ON DELETE SET NULL ON UPDATE CASCADE,
   INDEX idx_interaction_production_type (id_production, type_interaction),
   INDEX idx_interaction_date (date_interaction)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
@@ -452,144 +459,26 @@ CREATE TABLE citation (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Entité CITATION (associations CITER et ETRE_CITEE) : citation par une production de la base ou par une référence externe';
 
-CREATE TABLE lien_portfolio (
-  id_lien      INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  type_lien    VARCHAR(15)  NOT NULL,
-  url          VARCHAR(500) NOT NULL,
-  id_etudiant  INT UNSIGNED NOT NULL,
-  CONSTRAINT pk_lien_portfolio PRIMARY KEY (id_lien),
-  CONSTRAINT uq_lien_url UNIQUE (id_etudiant, url),
-  CONSTRAINT ck_lien_type CHECK (type_lien IN
-    ('github', 'gitlab', 'linkedin', 'google_scholar', 'orcid', 'kaggle',
-     'site_personnel', 'autre')),
-  CONSTRAINT ck_lien_url CHECK (url LIKE 'https://%'),
-  CONSTRAINT fk_lien_etudiant FOREIGN KEY (id_etudiant)
-    REFERENCES etudiant (id_etudiant) ON DELETE CASCADE ON UPDATE CASCADE
+CREATE TABLE message (
+  id_message        INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  contenu           VARCHAR(2000) NOT NULL,
+  nom_expediteur    VARCHAR(120) NULL,
+  email_expediteur  VARCHAR(150) NULL,
+  date_envoi        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  est_lu            TINYINT(1) NOT NULL DEFAULT 0,
+  id_production     INT UNSIGNED NOT NULL,
+  id_compte         INT UNSIGNED NULL,
+  CONSTRAINT pk_message PRIMARY KEY (id_message),
+  -- L'expéditeur est soit un compte, soit un visiteur qui laisse nom et email.
+  CONSTRAINT ck_message_expediteur CHECK
+    ((id_compte IS NOT NULL AND nom_expediteur IS NULL AND email_expediteur IS NULL)
+     OR (id_compte IS NULL AND nom_expediteur IS NOT NULL AND email_expediteur IS NOT NULL)),
+  CONSTRAINT ck_message_email CHECK (email_expediteur IS NULL OR email_expediteur LIKE '%_@_%._%'),
+  CONSTRAINT ck_message_lu CHECK (est_lu IN (0, 1)),
+  CONSTRAINT fk_message_production FOREIGN KEY (id_production)
+    REFERENCES production (id_production) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_message_compte FOREIGN KEY (id_compte)
+    REFERENCES compte (id_compte) ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_message_production (id_production, date_envoi)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Liens publics du portfolio d''un étudiant (GitHub, LinkedIn, ORCID...)';
-
-
--- =====================================================================
---  RÈGLES DE GESTION PROGRAMMÉES (déclencheurs)
---  Les règles qui ne peuvent pas s'écrire avec une contrainte de table
---  sont confiées au SGBD lui-même, pour qu'aucune application ne puisse
---  les contourner.
--- =====================================================================
-
-DELIMITER $$
-
--- RG-13 : une production entre dans la base au statut « brouillon » ou
--- « soumise » ; la validation ne peut intervenir qu'ensuite.
-CREATE TRIGGER trg_production_avant_insertion
-BEFORE INSERT ON production
-FOR EACH ROW
-BEGIN
-  IF NEW.statut_validation NOT IN ('brouillon', 'soumise') THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'RG-13 : une nouvelle production doit etre au statut brouillon ou soumise.';
-  END IF;
-END$$
-
--- RG-14 : seul un encadreur rattaché à la production (table encadrement)
--- peut prononcer sa validation ou son rejet.
-CREATE TRIGGER trg_production_avant_validation
-BEFORE UPDATE ON production
-FOR EACH ROW
-BEGIN
-  IF NEW.statut_validation IN ('validee', 'rejetee')
-     AND (OLD.statut_validation <> NEW.statut_validation
-          OR NOT (OLD.id_validateur <=> NEW.id_validateur)) THEN
-    IF NOT EXISTS (SELECT 1
-                     FROM encadrement e
-                    WHERE e.id_production = NEW.id_production
-                      AND e.id_encadreur  = NEW.id_validateur) THEN
-      SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'RG-14 : le validateur doit encadrer cette production.';
-    END IF;
-  END IF;
-END$$
-
--- RG-16 : une production validée appartient au patrimoine archivé ;
--- elle ne peut pas être supprimée physiquement.
-CREATE TRIGGER trg_production_avant_suppression
-BEFORE DELETE ON production
-FOR EACH ROW
-BEGIN
-  IF OLD.statut_validation = 'validee' THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'RG-16 : une production validee est archivee et ne peut pas etre supprimee.';
-  END IF;
-END$$
-
-DELIMITER ;
-
-
--- =====================================================================
---  VUES (niveau externe ANSI/SPARC)
---  Elles offrent à l'application et aux analystes une lecture simple
---  sans dupliquer la moindre donnée.
--- =====================================================================
-
--- Version courante de chaque production.
-CREATE VIEW v_version_courante AS
-SELECT v.id_production,
-       v.id_version,
-       v.numero_version,
-       v.chemin_pdf,
-       v.date_depot
-  FROM version_production v
- WHERE v.est_courante = 1;
-
--- Indicateurs de visibilité calculés à partir du journal et des citations.
-CREATE VIEW v_visibilite_production AS
-SELECT p.id_production,
-       COALESCE(i.nb_consultations, 0)   AS nb_consultations,
-       COALESCE(i.nb_telechargements, 0) AS nb_telechargements,
-       COALESCE(i.nb_partages, 0)        AS nb_partages,
-       COALESCE(c.nb_citations, 0)       AS nb_citations
-  FROM production p
-  LEFT JOIN (SELECT id_production,
-                    SUM(type_interaction = 'consultation')   AS nb_consultations,
-                    SUM(type_interaction = 'telechargement') AS nb_telechargements,
-                    SUM(type_interaction = 'partage')        AS nb_partages
-               FROM interaction
-              GROUP BY id_production) i ON i.id_production = p.id_production
-  LEFT JOIN (SELECT id_production_citee, COUNT(*) AS nb_citations
-               FROM citation
-              GROUP BY id_production_citee) c ON c.id_production_citee = p.id_production;
-
--- Catalogue public : productions validées avec leur contexte complet.
-CREATE VIEW v_catalogue_public AS
-SELECT p.id_production,
-       p.code_production,
-       p.titre,
-       p.resume,
-       p.date_publication,
-       YEAR(p.date_publication) AS annee_publication,
-       p.langue,
-       p.licence,
-       t.id_type,
-       t.libelle_type,
-       d.id_domaine,
-       d.nom_domaine,
-       e.id_etablissement,
-       e.nom_etablissement,
-       e.sigle               AS sigle_etablissement,
-       pa.id_pays,
-       pa.nom_pays,
-       vc.numero_version     AS version_courante,
-       vc.chemin_pdf,
-       vis.nb_consultations,
-       vis.nb_telechargements,
-       vis.nb_partages,
-       vis.nb_citations
-  FROM production p
-  JOIN type_production t          ON t.id_type = p.id_type
-  JOIN domaine_etude d            ON d.id_domaine = p.id_domaine
-  JOIN etablissement e            ON e.id_etablissement = p.id_etablissement
-  JOIN pays pa                    ON pa.id_pays = e.id_pays
-  LEFT JOIN v_version_courante vc ON vc.id_production = p.id_production
-  JOIN v_visibilite_production vis ON vis.id_production = p.id_production
- WHERE p.statut_validation = 'validee';
-
--- Fin de schema.sql
+  COMMENT='Messages adressés aux auteurs d''une production';
