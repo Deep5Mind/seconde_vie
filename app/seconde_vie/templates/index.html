@@ -18,13 +18,13 @@
   <div class="container">
     <div class="intro-meta etiquette">
       <span>Mémoires · analyses · codes · données</span>
-      <span>Toute l'Afrique, toutes les langues</span>
+      <span>Se démarquer n'a jamais été aussi simple</span>
     </div>
 
     <div class="intro-titre-zone">
       <p class="intro-sur-titre">On vous présente</p>
       <h1 class="intro-titre">Seconde <span class="serif"><span class="selection">V<i class="poignee p1" aria-hidden="true"></i><i class="poignee p2" aria-hidden="true"></i><i class="poignee p3" aria-hidden="true"></i><i class="poignee p4" aria-hidden="true"></i></span>ie</span></h1>
-      {% for classe, nom, couleur in [('curseur-violet', 'Awa N.', '#7B3FF2'), ('curseur-fuchsia', 'Aïcha K.', '#EE2E96'), ('curseur-vert', 'Brian O.', '#16A34A')] %}
+      {% for classe, nom, couleur in [('curseur-violet', 'Data', '#7B3FF2'), ('curseur-fuchsia', 'Statistique', '#EE2E96'), ('curseur-vert', 'Économie', '#16A34A')] %}
       <div class="curseur {{ classe }}" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M3 2l18 8.2-7.6 2.2L10 20z" fill="{{ couleur }}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
         <span>{{ nom }}</span>
@@ -35,7 +35,7 @@
     <div class="row align-items-end g-4">
       <div class="col-lg-7">
         <p class="intro-accroche">Le <em>GitHub</em> des économistes et des statisticiens juniors.</p>
-        <p class="intro-texte mb-0">Mémoires, analyses, codes, applications et jeux de données d'étudiants africains, archivés avec toutes leurs versions, validés par un encadreur et retrouvables par pays, établissement, domaine ou mot-clé.</p>
+        <p class="intro-texte mb-0">Nous rassemblons ici les travaux des étudiants africains. Chaque travail est relu par un encadreur et garde l'historique de ses versions.</p>
       </div>
       <div class="col-lg-5">
         <div class="intro-actions justify-content-lg-end">
@@ -59,7 +59,7 @@
   <div class="container">
     <div class="section-tete">
       <h2 class="section-titre" id="titre-dossiers">Les <span class="serif">dossiers</span></h2>
-      <p class="discret mb-0">Un dossier par grand axe ; chaque lien ouvre le catalogue filtré par type.</p>
+      <p class="discret mb-0">Choisissez un type de travail pour voir les productions correspondantes.</p>
     </div>
     <div class="dossiers">
       {% for nom, codes in GROUPES %}
@@ -96,8 +96,8 @@
 <section class="section pt-3" aria-labelledby="titre-circuit">
   <div class="container">
     <div class="section-tete">
-      <h2 class="section-titre" id="titre-circuit">Pas <span class="serif">à</span> pas</h2>
-      <p class="discret mb-0">Le circuit d'une production, du dépôt à la citation.</p>
+      <h2 class="section-titre" id="titre-circuit">Comment ça <span class="serif">marche</span></h2>
+      <p class="discret mb-0">Les étapes suivies par un travail après son dépôt.</p>
     </div>
     <ol class="circuit list-unstyled mb-0">
       {% for petit, grand in [("On commence ici", "Dépôt"), ("Un encadreur relit", "Revue"), ("Feu vert", "Validation"), ("Visible de tous", "Catalogue"), ("On améliore", "Versions"), ("Ça circule", "Citations")] %}
@@ -120,7 +120,7 @@
     {% if accueil_complet %}
     <div class="section-tete">
       <h2 class="section-titre">Le <span class="serif">catalogue</span></h2>
-      <p class="discret mb-0">Seules les productions validées y figurent{{ ', y compris celles réservées aux personnes connectées' if g.compte }}.</p>
+      <p class="discret mb-0">Tous les travaux présentés ici ont été validés{{ ', y compris ceux réservés aux personnes connectées' if g.compte }}.</p>
     </div>
     {% endif %}
     <div class="row g-4">
