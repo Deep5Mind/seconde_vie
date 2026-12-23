@@ -30,7 +30,8 @@ SET NAMES utf8mb4;
 
 -- Q1.1 Recherche combinée : pays de l'établissement, établissement,
 -- domaine (sous-domaines compris), type, mot-clé, pays étudié et texte
--- libre. Seules les productions validées et publiques sont visibles ; pour
+-- libre. Seules les productions en ligne (statut publiee ou validee) et
+-- publiques sont visibles ; pour
 -- une personne connectée, remplacer la vue par v_catalogue_interne.
 SET @code_pays        = 'SN';     -- pays de l'établissement (ISO), NULL = tous
 SET @id_etablissement = NULL;     -- ex. 1 pour l'ENSAE
@@ -79,7 +80,7 @@ SELECT p.code_production,
        p.titre,
        ROUND(MATCH (p.titre, p.resume) AGAINST (@texte IN NATURAL LANGUAGE MODE), 3) AS pertinence
   FROM production p
- WHERE p.statut_validation = 'validee'
+ WHERE p.statut_validation IN ('publiee', 'validee')
    AND p.niveau_acces = 'public'
    AND MATCH (p.titre, p.resume) AGAINST (@texte IN NATURAL LANGUAGE MODE)
  ORDER BY pertinence DESC;
@@ -94,7 +95,7 @@ SELECT p.code_production, p.titre, e.sigle AS etablissement, pe.nom_pays AS pays
   JOIN etablissement e            ON e.id_etablissement = p.id_etablissement
   JOIN pays pe                    ON pe.id_pays = e.id_pays
  WHERE pc.code_iso = @code_pays_etudie
-   AND p.statut_validation = 'validee'
+   AND p.statut_validation IN ('publiee', 'validee')
    AND p.niveau_acces = 'public'
  ORDER BY p.date_publication;
 
@@ -229,10 +230,10 @@ SELECT p.code_production, p.titre, t.libelle_type, c.role_auteur, p.statut_valid
  WHERE c.id_etudiant = @id_etudiant
  ORDER BY p.date_publication DESC;
 
--- Q3.5 Synthèse façon Google Scholar : nombre de productions validées,
+-- Q3.5 Synthèse façon Google Scholar : nombre de productions en ligne,
 -- consultations, téléchargements, citations et indice h (h productions
 -- citées au moins h fois). Fonctions de fenêtrage : MariaDB 10.2 et plus.
-SELECT COUNT(*)                     AS productions_validees,
+SELECT COUNT(*)                     AS productions_en_ligne,
        SUM(s.nb_consultations)      AS consultations,
        SUM(s.nb_telechargements)    AS telechargements,
        SUM(s.nb_citations)          AS citations,
@@ -243,7 +244,7 @@ SELECT COUNT(*)                     AS productions_validees,
           JOIN production p                ON p.id_production = c.id_production
           JOIN v_visibilite_production vis ON vis.id_production = p.id_production
          WHERE c.id_etudiant = @id_etudiant
-           AND p.statut_validation = 'validee') s;
+           AND p.statut_validation IN ('publiee', 'validee')) s;
 
 
 -- =====================================================================
@@ -493,11 +494,11 @@ SELECT 'Q7.4 validateur non habilite', COUNT(*)
    AND NOT EXISTS (SELECT 1 FROM compte c
                     WHERE c.id_encadreur = p.id_validateur AND c.est_admin = 1)
 UNION ALL
--- Q7.5 Interactions sur une production non validée (non publique).
+-- Q7.5 Interactions sur une production qui n'est pas en ligne.
 SELECT 'Q7.5 interaction hors catalogue', COUNT(*)
   FROM interaction i
   JOIN production p ON p.id_production = i.id_production
- WHERE p.statut_validation <> 'validee'
+ WHERE p.statut_validation NOT IN ('publiee', 'validee')
 UNION ALL
 -- Q7.6 Téléchargements datés avant le dépôt de la version téléchargée.
 SELECT 'Q7.6 telechargement anterieur au depot', COUNT(*)
