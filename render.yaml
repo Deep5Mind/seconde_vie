@@ -1,11 +1,3 @@
-# Déploiement de l'application Seconde Vie sur Render (https://render.com), offre gratuite.
-# Ce fichier reste à la racine du dépôt GitHub : c'est là que Render le cherche.
-# Render n'héberge pas MariaDB : la base est créée chez alwaysdata, chargée avec
-# les scripts sql/01 à 04 dans l'ordre, puis son adresse est saisie dans DATABASE_URL.
-# Un serveur MySQL 8 ne convient pas tel quel : il refuse les contraintes CHECK
-# posées sur des colonnes de clé étrangère, que MariaDB accepte.
-# Les valeurs marquées « sync: false » se saisissent dans le tableau de bord
-# Render et ne figurent jamais dans le dépôt.
 services:
   - type: web
     name: seconde-vie

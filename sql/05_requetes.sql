@@ -1,25 +1,5 @@
--- =====================================================================
 --  SECONDE VIE : requêtes utiles pour l'équipe de développement
--- ---------------------------------------------------------------------
---  Équipe      : Groupe 6 (groupe6), ISE 2, ENSAE Dakar, 2026-2027
---  Fichier     : sql/05_requetes.sql (base déjà créée et remplie)
---  SGBD cible  : MariaDB 10.4 (XAMPP)
---  Lancement   : mysql -u <utilisateur> -p --table seconde_vie -e "SOURCE 05_requetes.sql"
---
---  Les paramètres sont passés par des variables de session (@...) : on
---  les modifie en tête de chaque requête pour tester d'autres cas. Une
---  variable à NULL désactive le filtre correspondant. L'application
---  Python reprend les mêmes requêtes avec des paramètres liés (%s).
---
---  Sommaire
---    Q1  Recherche multi-critères dans le catalogue public
---    Q2  Fiche détaillée d'une production (7 requêtes)
---    Q3  Portfolio complet d'un étudiant (5 requêtes)
---    Q4  Classements : productions les plus consultées, téléchargées, citées
---    Q5  Statistiques agrégées (pays, établissement, domaine, type, audience)
---    Q6  Mises à jour : validation, nouvelle version, compteurs
---    Q7  Contrôles de cohérence (chaque requête doit renvoyer 0 ligne)
--- =====================================================================
+
 
 SET NAMES utf8mb4;
 

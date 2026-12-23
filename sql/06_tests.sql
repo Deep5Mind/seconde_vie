@@ -1,15 +1,4 @@
--- =====================================================================
 --  SECONDE VIE : jeu de tests des contraintes d'intégrité
--- ---------------------------------------------------------------------
---  Équipe   : Groupe 6 (groupe6), ISE 2, ENSAE Dakar, 2026-2027
---  Fichier  : sql/06_tests.sql
---  Lancement (l'option --force fait continuer le script après chaque
---  erreur attendue) :
---      mysql -u <utilisateur> -p --force --table seconde_vie -e "SOURCE 06_tests.sql"
---  Chaque test T01 à T18 tente une opération interdite et DOIT échouer
---  avec le message indiqué. Les tests T19 et T20 vérifient au contraire
---  que des opérations autorisées passent, et T21 qu'une publication est refusée. Tout est annulé par le ROLLBACK final.
--- =====================================================================
 
 SET NAMES utf8mb4;
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';

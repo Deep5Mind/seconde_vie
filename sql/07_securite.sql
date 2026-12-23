@@ -1,19 +1,5 @@
--- =====================================================================
 --  SECONDE VIE : gestion des droits d'accès (langage de contrôle, DCL)
--- ---------------------------------------------------------------------
---  Équipe   : Groupe 6 (groupe6), ISE 2, ENSAE Dakar, 2026-2027
---  Fichier  : sql/07_securite.sql
---  Exécution: en local, par un administrateur, base déjà créée :
---      mysql -u <administrateur> -p -e "SOURCE 07_securite.sql"
---  Ce script n'est PAS lancé par défaut : il modifie les comptes du
---  serveur. Les mots de passe sont masqués (***) et doivent être saisis
---  au moment de l'exécution, jamais enregistrés dans un fichier partagé.
--- ---------------------------------------------------------------------
---  Principe : chaque usage reçoit le minimum de droits (moindre
---  privilège). Les rôles regroupent les droits ; les comptes reçoivent
---  un rôle. Le visiteur ne voit que la vue du catalogue public (niveau
---  externe ANSI/SPARC) et jamais les tables.
--- =====================================================================
+--  Équipe   : Groupe 6 (groupe6), ISE 2
 
 USE seconde_vie;
 

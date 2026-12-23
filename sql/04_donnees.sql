@@ -1,25 +1,4 @@
--- =====================================================================
 --  SECONDE VIE : jeu de données de démonstration
--- ---------------------------------------------------------------------
---  Équipe      : Groupe 6 (groupe6), ISE 2, ENSAE Dakar, 2026-2027
---  Fichier     : sql/04_donnees.sql (après 01, 02 et 03)
---  SGBD cible  : MariaDB 10.4 (XAMPP), InnoDB, utf8mb4_unicode_ci
---  Contenu     : 20 pays, 10 établissements, 21 étudiants, 12 encadreurs,
---                17 productions (dont 13 validées), 24 versions, un journal
---                d'environ 2 000 consultations, téléchargements et partages,
---                33 comptes sans mot de passe, 5 messages, 24 PDF d'exemple.
---  Les trois cas d'usage du projet sont les productions 1, 2 et 3 :
---    1. Mémoire sur les déterminants du chômage des jeunes au Sénégal
---       (ENSAE Dakar), avec trois versions v1.0, v1.1 et v2.0 ;
---    2. Analyse statistique de l'accès à l'eau potable au Cameroun ;
---    3. Application de suivi des prix alimentaires sur des marchés
---       de six pays africains (projet collectif inter-écoles).
---  Les établissements existent ; les étudiants, encadreurs, liens et
---  résultats sont fictifs. Les adresses utilisent le domaine réservé
---  « .test », qui ne correspond à aucune messagerie réelle.
---  Les identifiants sont fixés explicitement pour rendre les jointures
---  lisibles dans 05_requetes.sql ; AUTO_INCREMENT reprend ensuite au maximum.
--- =====================================================================
 
 SET NAMES utf8mb4;
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';

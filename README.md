@@ -24,17 +24,12 @@ seconde_vie/
 │   └── 09_creer_administrateur.sql      transforme un compte étudiant en compte administrateur
 ├── modelisation/
 │   ├── mcd_seconde_vie_vue_ensemble.png / .svg   MCD MERISE, vue d'ensemble
-│   ├── mcd_vue_a_ … mcd_vue_e_ (.png / .svg)       MCD détaillé par thème
-│   ├── mcd_seconde_vie.mmd                        MCD en Mermaid (erDiagram)
-│   ├── mcd_seconde_vie_mermaid.png                rendu du fichier Mermaid
-│   └── mld_seconde_vie.dbml                       modèle logique et physique en DBML (dbdiagram.io)
+│   └── mcd_vue_a_ … mcd_vue_e_ (.png / .svg)       MCD détaillé par thème
 ├── docs/
-│   ├── groupe6_seconde_vie_centralisation_archivage_productions_academiques.docx   présentation (6 pages, plus la page de garde)
+│   ├── groupe6_seconde_vie_centralisation_archivage_productions_academiques.docx   présentation 
 │   ├── groupe6_seconde_vie_dossier_modelisation.docx                              dossier de modélisation
 │   ├── groupe6_seconde_vie_specification_ecrans.docx                              document des écrans
-│   ├── groupe6_seconde_vie_guide_prise_en_main.docx                               guide de prise en main (3 pages)
 │   └── captures/             captures d'écran de l'application
-├── equipe/                   documents internes de l'équipe, à ne pas rendre
 └── app/                      prototype web (Python, Flask, Jinja2, Bootstrap)
     ├── run.py                point d'entrée (python run.py en local, gunicorn run:app sur Render)
     ├── requirements.txt

@@ -1,8 +1,4 @@
 -- Seconde Vie (Groupe 6) : transforme un compte étudiant en compte administrateur
--- 1. Sur le site, créer un compte avec l'adresse réservée à l'administration.
--- 2. Remplacer l'adresse ci-dessous par celle de ce compte, puis exécuter tout le texte
---    dans l'onglet SQL de phpMyAdmin. Le mot de passe choisi sur le site reste le même.
--- Un compte qui a déjà déposé un travail est refusé : ses productions doivent garder leur auteur.
 
 SET NAMES utf8mb4;
 SET @adresse = CONVERT('adresse@a.remplacer' USING utf8mb4) COLLATE utf8mb4_unicode_ci;

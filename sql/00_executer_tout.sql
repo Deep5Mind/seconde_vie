@@ -1,8 +1,4 @@
 -- Seconde Vie (Groupe 6) : création complète de la base
--- Attention : efface la base seconde_vie si elle existe, puis la recrée.
--- À lancer depuis le dossier sql :
---   mysql -u <utilisateur> -p --abort-source-on-error --default-character-set=utf8mb4 -e "SOURCE 00_executer_tout.sql"
--- Base en ligne déjà créée par l'hébergeur : importer seulement 01, 02, 03 et 04.
 
 DROP DATABASE IF EXISTS seconde_vie;
 CREATE DATABASE seconde_vie CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

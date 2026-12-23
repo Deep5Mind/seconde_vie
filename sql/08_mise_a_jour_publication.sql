@@ -1,7 +1,4 @@
 -- Seconde Vie (Groupe 6) : mise à jour d'une base déjà installée, sans perte de données
--- Ajoute la publication sans vérification (statut « publiee ») et tous les pays.
--- À importer une fois, base choisie dans phpMyAdmin. Une base neuve n'en a pas besoin :
--- les fichiers 01 à 04 contiennent déjà ces changements. Le relancer est sans effet.
 
 SET NAMES utf8mb4;
 SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
