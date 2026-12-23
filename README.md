@@ -42,56 +42,6 @@ seconde_vie/
     └── seconde_vie/          code de l'application (config, accès aux données, routes, gabarits)
 ```
 
-## 1. Créer la base (MariaDB 10.4, XAMPP)
-
-Démarrer MySQL depuis le panneau XAMPP, puis, dans un terminal placé dans le dossier `seconde_vie/sql` :
-
-```
-mysql -u <utilisateur> -p --abort-source-on-error --default-character-set=utf8mb4 -e "SOURCE 00_executer_tout.sql"
-mysql -u <utilisateur> -p --default-character-set=utf8mb4 --table seconde_vie -e "SOURCE 05_requetes.sql"
-mysql -u <utilisateur> -p --default-character-set=utf8mb4 --force --table seconde_vie -e "SOURCE 06_tests.sql"
-```
-
-La première commande crée toute la base et s'arrête à la première erreur. `00_executer_tout.sql` supprime puis recrée la base `seconde_vie` : le relancer remet toujours la base dans son état de départ. Les tests T01 à T18 de `06_tests.sql` doivent tous échouer (c'est le but), T19 échoue puis réussit, T20 réussit, T21 échoue ; l'option `--force` permet au script d'aller jusqu'au bout.
-
-## 2. Lancer l'application en local
-
-Python 3.10 ou plus récent.
-
-```
-cd app
-pip install -r requirements.txt
-copy .env.example .env
-python -m flask --app run mdp-demo
-python run.py
-```
-
-Avant la troisième commande, renseigner dans `.env` l'utilisateur et le mot de passe MariaDB, ainsi qu'une clé `SECRET_KEY` aléatoire. `mdp-demo` demande un mot de passe et l'attribue aux comptes du jeu d'essai ; il n'est écrit nulle part, et la commande est à relancer chaque fois que la base est recréée. Le fichier `.env` reste sur la machine : il est exclu du dépôt par `.gitignore` et ne doit jamais être partagé. L'application répond sur http://127.0.0.1:5000.
-
-Écrans disponibles : catalogue et recherche (`/`), fiche d'une production avec l'historique de ses versions, dépôt (`/deposer`), nouvelle version, modification, liste des étudiants et portfolio, tableau de bord (`/tableau-de-bord`), connexion et inscription, espace personnel (`/mon-espace`) où l'étudiant lit ses messages, où l'encadreur vérifie les travaux confiés et où l'administrateur ajoute des encadreurs et leur confie les travaux.
-
-Un auteur choisit de publier tout de suite (mention « Non vérifiée ») ou de faire vérifier son travail (mention « Vérifiée » après l'accord d'un encadreur). Pour créer un administrateur, s'inscrire sur le site puis exécuter `sql/09_creer_administrateur.sql` avec l'adresse de ce compte.
-
-## 3. Mettre en ligne
-
-1. Chez alwaysdata, créer une base MariaDB et un utilisateur depuis l'interface d'administration, puis importer dans phpMyAdmin, dans l'ordre, `01_tables.sql`, `02_triggers.sql`, `03_vues.sql` et `04_donnees.sql` (le fichier 00 ne sert qu'en local). Un serveur MySQL 8 ne convient pas tel quel, car il refuse les contraintes CHECK posées sur des colonnes de clé étrangère.
-2. Activer les comptes de démonstration : sur son ordinateur, ajouter `DATABASE_URL` et `DB_SSL=1` dans `.env`, lancer `mdp-demo`, puis retirer ces deux lignes.
-3. Publier le dossier dans un dépôt GitHub privé, puis créer sur Render un « Blueprint » à partir de ce dépôt (Render lit `render.yaml`).
-4. Saisir `DATABASE_URL` dans le tableau de bord Render (format `mysql://utilisateur:motdepasse@hote:port/base`) ; `SECRET_KEY` est générée par Render.
-
-L'offre gratuite d'alwaysdata n'accepte pas un compte qui ne contient qu'une base : y créer aussi un site « Python WSGI » (application `app/run.py`, dossier de travail `app/`, variables `DATABASE_URL`, `DB_SSL=1`, `SECRET_KEY`, `EN_LIGNE=1`). Ce site sert d'adresse de secours.
-
-Le disque de Render est effacé à chaque redémarrage ; les PDF déposés n'en dépendent pas, car ils sont rangés dans la base (table `fichier_pdf`). Le service gratuit s'endort après 15 minutes sans visite et met environ une minute à se réveiller.
-
-Les scripts ont été testés sur MariaDB 10.4.32 (XAMPP), pas encore sur la version de l'hébergeur.
-
-## 4. Sécurité
-
-* Aucun mot de passe, aucune clé et aucun identifiant de base ne figure dans les fichiers livrés : ils sont lus dans `.env` (local) ou dans les variables d'environnement de Render.
-* Les mots de passe des comptes ne sont gardés que sous forme d'empreinte ; chaque formulaire porte un jeton lié à la session.
-* `sql/07_securite.sql` crée quatre rôles (lecteur, analyste, application, administrateur) selon le principe du moindre privilège ; les mots de passe y sont masqués par `***` et se saisissent au moment de l'exécution.
-* Les étudiants, encadreurs et productions du jeu d'essai sont fictifs (adresses en `.edu.test`) ; seuls les noms des établissements sont réels.
-
-## 5. Évolutions prévues
+##  Évolutions prévues
 
 Avis par courriel et mot de passe oublié, signalement d'un plagiat ou d'un fichier illisible, identifiants pérennes (DOI), moissonnage OAI-PMH, recherche plein texte multilingue, tableau de bord par établissement.
